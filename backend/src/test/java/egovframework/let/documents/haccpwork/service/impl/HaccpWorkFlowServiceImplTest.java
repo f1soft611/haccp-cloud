@@ -929,6 +929,7 @@ class HaccpWorkFlowServiceImplTest {
     private HaccpWorkApprovalSubVO calibSub() {
         HaccpWorkApprovalSubVO sub = new HaccpWorkApprovalSubVO();
         sub.setEquipmentId(501L);
+        sub.setVcKind("INTERNAL");
         sub.setInspectedDate("2026-10-01");
         sub.setExpirationDate("2027-10-01");
         return sub;

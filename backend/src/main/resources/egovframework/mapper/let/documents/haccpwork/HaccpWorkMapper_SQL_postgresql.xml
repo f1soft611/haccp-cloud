@@ -71,6 +71,7 @@
             <result property="equipmentId" column="sub_equipment_id"/>
             <result property="materialType" column="sub_material_type"/>
             <result property="certificationUserId" column="sub_certification_user_id"/>
+            <result property="vcKind" column="sub_vc_kind"/>
             <result property="inspectedDate" column="sub_inspected_date"/>
             <result property="expirationDate" column="sub_expiration_date"/>
         </association>
@@ -1134,6 +1135,7 @@
             eas.equipment_id AS sub_equipment_id,
             eas.material_type AS sub_material_type,
             eas.certification_user_id AS sub_certification_user_id,
+            eas.vc_kind AS sub_vc_kind,
             TO_CHAR(TO_DATE(eas.inspected_date, 'YYYYMMDD'), 'YYYY-MM-DD') AS sub_inspected_date,
             TO_CHAR(TO_DATE(eas.expiration_date, 'YYYYMMDD'), 'YYYY-MM-DD') AS sub_expiration_date
         FROM tb_drafting_work_category w
@@ -1461,6 +1463,7 @@
             ,eas.equipment_id AS sub_equipment_id
             ,eas.material_type AS sub_material_type
             ,eas.certification_user_id AS sub_certification_user_id
+            ,eas.vc_kind AS sub_vc_kind
             ,TO_CHAR(TO_DATE(eas.inspected_date, 'YYYYMMDD'), 'YYYY-MM-DD') AS sub_inspected_date
             ,TO_CHAR(TO_DATE(eas.expiration_date, 'YYYYMMDD'), 'YYYY-MM-DD') AS sub_expiration_date
         FROM tb_electronic_approval_main m
@@ -2454,6 +2457,7 @@
             equipment_id = #{equipmentId, jdbcType=BIGINT},
             material_type = #{materialType, jdbcType=VARCHAR},
             certification_user_id = #{certificationUserId, jdbcType=BIGINT},
+            vc_kind = #{vcKind, jdbcType=VARCHAR},
             inspected_date = #{inspectedDate},
             expiration_date = #{expirationDate},
             updated_by = #{actorLoginId, jdbcType=BIGINT},
@@ -2471,6 +2475,7 @@
             equipment_id,
             material_type,
             certification_user_id,
+            vc_kind,
             inspected_date,
             expiration_date,
             created_by,
@@ -2484,6 +2489,7 @@
                      #{equipmentId, jdbcType=BIGINT},
                      #{materialType, jdbcType=VARCHAR},
                      #{certificationUserId, jdbcType=BIGINT},
+                     #{vcKind, jdbcType=VARCHAR},
                      #{inspectedDate},
                      #{expirationDate},
                      #{actorLoginId, jdbcType=BIGINT},
