@@ -8,7 +8,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -404,6 +403,8 @@ class TenantSchemaScriptTest {
         assertTrue(subIndex > sql.indexOf("CREATE TABLE IF NOT EXISTS tb_electronic_approval_main ("));
         assertTrue(sql.contains("drafting_work_category_id BIGINT NOT NULL,"));
         assertTrue(sql.contains("material_type VARCHAR(50),"));
+        assertTrue(sql.contains("vc_kind VARCHAR(50),"));
+        assertTrue(sql.contains("COMMENT ON COLUMN tb_electronic_approval_sub.vc_kind IS '검교정구분(공통코드 VC_KIND)';"));
         assertTrue(sql.contains("inspected_date VARCHAR(8) NOT NULL,"));
         assertTrue(sql.contains("expiration_date VARCHAR(8) NOT NULL,"));
         assertTrue(sql.contains("CONSTRAINT fk_electronic_approval_sub_category"));

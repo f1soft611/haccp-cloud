@@ -292,6 +292,7 @@ CREATE TABLE IF NOT EXISTS tb_electronic_approval_sub (
                                                           equipment_id BIGINT,
                                                           material_type VARCHAR(50),
     certification_user_id BIGINT,
+    vc_kind VARCHAR(50),
     inspected_date VARCHAR(8) NOT NULL,
     expiration_date VARCHAR(8) NOT NULL,
     created_by BIGINT,
@@ -317,6 +318,7 @@ COMMENT ON COLUMN tb_electronic_approval_sub.drafting_work_category_id IS '결�
 COMMENT ON COLUMN tb_electronic_approval_sub.equipment_id IS '설비id';
 COMMENT ON COLUMN tb_electronic_approval_sub.material_type IS '품목유형(공통코드 MATERIAL_TYPE item_code)';
 COMMENT ON COLUMN tb_electronic_approval_sub.certification_user_id IS '증명서소유_사원정보';
+COMMENT ON COLUMN tb_electronic_approval_sub.vc_kind IS '검교정구분(공통코드 VC_KIND)';
 COMMENT ON COLUMN tb_electronic_approval_sub.inspected_date IS '검사일(검교정,유효성평가,자가 품질평가,보건증등록 등)';
 COMMENT ON COLUMN tb_electronic_approval_sub.expiration_date IS '만료일(검교정예정,유효성평가만료,자가품질검사만료,보건증만료 등)';
 COMMENT ON COLUMN tb_electronic_approval_sub.created_by IS '등록자';
