@@ -16,6 +16,7 @@ import {
     type ApprovalSubFieldConfig,
 } from '../utils/approvalSubFields';
 import { AppSelectIcon, appSelectPaperSx } from '../../../../shared/components/forms/AppSelect';
+import { formatUserLabel } from '../../../../shared/utils/userLabel';
 
 type ApprovalDraftExpirationFieldsProps = {
     tenantCode: string;
@@ -71,11 +72,11 @@ export function ApprovalDraftExpirationFields(
                     label: option.name,
                 }))
                 : [];
-    const selectedUserName =
-        users.find((user) => user.id === value.certificationUserId)?.name ?? '';
+    const selectedUser = users.find((user) => user.id === value.certificationUserId);
+    const selectedUserName = selectedUser ? formatUserLabel(selectedUser) : '';
 
-    // 기존 -> 검교정 업무에서 설비, 검교정일자, 설비 주기가 모두 있으면 차기예정일도 같이 세팅
-    // 변경 -> 설비가 바뀌면 그 설비의 검교정구분(vcKind)도 같이 세팅
+    // 검교정 업무에서 설비, 검교정일자, 설비 주기가 모두 있으면 차기예정일도 같이 세팅
+    // 설비가 바뀌면 그 설비의 검교정구분(vcKind)도 같이 세팅
     const withCalibDefaults = (next: ApprovalSubValues): ApprovalSubValues => {
         if (config.target !== 'equipment') {
             return next;
@@ -92,8 +93,7 @@ export function ApprovalDraftExpirationFields(
             : withVcKind;
     };
 
-    // 기존 -> 바뀐 값 하나만 넣어 onChange
-    // 변경 -> 차기예정일을 직접 고친 경우가 아니면 검교정 차기예정일 재계산
+    // 차기예정일을 직접 고친 경우가 아니면 검교정 차기예정일 재계산
     const change = (key: keyof ApprovalSubValues, next: string) => {
         const updated = { ...value, [key]: next };
         onChange?.(key === 'expirationDate' ? updated : withCalibDefaults(updated));
@@ -107,8 +107,6 @@ export function ApprovalDraftExpirationFields(
 
     return (
         <>
-            {/* 기존 -> 사원도 드롭다운(select)으로 선택 */}
-            {/* 변경 -> 사원은 읽기 전용 칸 클릭 시 참석자 dialog 와 같은 형식의 UserSelectDialog */}
             {config.target === 'user' ? (
                 <AppTextField
                     required
@@ -125,8 +123,6 @@ export function ApprovalDraftExpirationFields(
                     sx={{ minWidth: 0, '& input': { cursor: isReadOnly ? 'default' : 'pointer' } }}
                 />
             ) : (
-                // 기존 -> TextField select + MenuItem 으로 목록에서만 선택
-                // 변경 -> Autocomplete 로 타이핑하면 이름 부분 일치로 실시간 필터링, 매칭 글자 하이라이트
                 <Autocomplete
                     options={targetOptions}
                     value={

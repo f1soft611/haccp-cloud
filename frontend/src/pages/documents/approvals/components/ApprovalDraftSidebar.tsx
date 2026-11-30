@@ -12,6 +12,7 @@ import type { HaccpBaseWorkItem } from '../../../../services/documents/haccpBase
 import type { UserItem } from '../../../../services/organization/usersService';
 import { ApprovalStatusChip } from '../../../../shared/components/data/ApprovalStatusChip';
 import { AppSelectIcon, appSelectPaperSx } from '../../../../shared/components/forms/AppSelect';
+import { formatUserLabel } from '../../../../shared/utils/userLabel';
 
 type SignerRole = 'drafter' | 'reviewer' | 'approver';
 
@@ -276,7 +277,7 @@ export function ApprovalDraftSidebar(props: ApprovalDraftSidebarProps) {
             disabled={isReadOnly}
             options={referenceOptions}
             value={selectedReferences}
-            getOptionLabel={(option) => option.name}
+            getOptionLabel={(option) => formatUserLabel(option)}
             isOptionEqualToValue={(option, selected) =>
               option.id === selected.id
             }
