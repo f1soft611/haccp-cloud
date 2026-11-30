@@ -22,6 +22,7 @@ const EMPTY_FORM: HaccpBaseCreateForm = {
     cycleAnchorWeek: '',
     cycleAnchorWeekday: '',
     approvalApply: 'Y',
+    duplicateApply: 'N',
     useAt: 'Y',
 };
 

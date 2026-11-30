@@ -34,6 +34,7 @@ export type HaccpBaseRow = {
   cycleAnchorWeek: number | null;
   cycleAnchorWeekday: number | null;
   approvalApply: 'Y' | 'N';
+  duplicateApply: 'Y' | 'N';
   useAt: 'Y' | 'N';
 };
 
@@ -55,6 +56,7 @@ export type HaccpBaseCreateForm = {
   cycleAnchorWeek: string;
   cycleAnchorWeekday: string;
   approvalApply: 'Y' | 'N';
+  duplicateApply: 'Y' | 'N';
   useAt: 'Y' | 'N';
 };
 
