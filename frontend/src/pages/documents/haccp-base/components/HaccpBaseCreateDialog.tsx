@@ -8,6 +8,7 @@ import {
 import { AppTextField } from '../../../../shared/components/forms/AppTextField';
 import { FormDialog } from '../../../../shared/components/forms/FormDialog';
 import { UserMultiSelectDialog } from '../../../../shared/components/forms/UserMultiSelectDialog';
+import { formatUserLabel } from '../../../../shared/utils/userLabel';
 import type { WorkCycleOption } from '../../../../shared/hooks/useWorkCycleOptions';
 import type { UserItem } from '../../../../services/organization/usersService';
 import {
@@ -85,9 +86,12 @@ export function HaccpBaseCreateDialog(props: {
   } = props;
 
     const [assigneeDialogOpen, setAssigneeDialogOpen] = useState(false);
-    // 고른 순서대로 이름 표시
+    // 고른 순서대로 이름(부서) 표시
     const assigneeNames = value.assigneeIds
-        .flatMap((id) => userOptions.find((user) => user.id === id)?.name ?? [])
+        .flatMap((id) => {
+            const user = userOptions.find((item) => item.id === id);
+            return user ? [formatUserLabel(user)] : [];
+        })
         .join(', ');
     // 기존 -> 검토자/승인자 항상 필수 / 변경 -> 결재 적용일 때만 필수
     const needsSigners = value.approvalApply === 'Y';
