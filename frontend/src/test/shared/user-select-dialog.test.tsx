@@ -37,8 +37,8 @@ describe('UserSelectDialog', () => {
     it('keeps only the last clicked user', async () => {
         const { onConfirm } = renderDialog();
 
-        await userEvent.click(screen.getByText('홍길동(품질관리팀)'));
-        await userEvent.click(screen.getByText('김철수(생산팀)'));
+        await userEvent.click(screen.getByText('홍길동'));
+        await userEvent.click(screen.getByText('김철수'));
         await userEvent.click(screen.getByRole('button', { name: '확인' }));
 
         expect(onConfirm).toHaveBeenCalledTimes(1);

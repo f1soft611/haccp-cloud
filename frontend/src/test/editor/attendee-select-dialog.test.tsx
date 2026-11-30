@@ -34,8 +34,8 @@ describe('AttendeeSelectDialog', () => {
 
         await userEvent.type(screen.getByLabelText('이름 검색'), '김철');
 
-        expect(screen.queryByText('홍길동(품질관리팀)')).not.toBeInTheDocument();
-        expect(screen.getByText('김철수(생산팀)')).toBeInTheDocument();
+        expect(screen.queryByText('홍길동')).not.toBeInTheDocument();
+        expect(screen.getByText('김철수')).toBeInTheDocument();
     });
 
     it('returns checked users in click order with signature snapshot', async () => {
@@ -44,8 +44,8 @@ describe('AttendeeSelectDialog', () => {
             <AttendeeSelectDialog users={USERS} selected={[]} onClose={vi.fn()} onConfirm={onConfirm} />,
         );
 
-        await userEvent.click(screen.getByText('김철수(생산팀)'));
-        await userEvent.click(screen.getByText('홍길동(품질관리팀)'));
+        await userEvent.click(screen.getByText('김철수'));
+        await userEvent.click(screen.getByText('홍길동'));
         await userEvent.click(screen.getByRole('button', { name: '확인 (2명)' }));
 
         expect(onConfirm).toHaveBeenCalledWith([
@@ -68,7 +68,7 @@ describe('AttendeeSelectDialog', () => {
             />,
         );
 
-        await userEvent.click(screen.getByText('김철수(생산팀)'));
+        await userEvent.click(screen.getByText('김철수'));
         await userEvent.click(screen.getByRole('button', { name: '확인 (1명)' }));
 
         expect(onConfirm).toHaveBeenCalledWith([
@@ -96,8 +96,8 @@ describe('AttendeeSelectDialog', () => {
 
             await userEvent.click(within(deptList).getByText('생산팀'));
 
-            expect(screen.queryByText('홍길동(품질관리팀)')).not.toBeInTheDocument();
-            expect(screen.getByText('김철수(생산팀)')).toBeInTheDocument();
+            expect(screen.queryByText('홍길동')).not.toBeInTheDocument();
+            expect(screen.getByText('김철수')).toBeInTheDocument();
         });
 
         it('selects and unselects every user of a department without changing the filter', async () => {
@@ -107,7 +107,7 @@ describe('AttendeeSelectDialog', () => {
             await userEvent.click(deptCheckbox);
 
             expect(screen.getByRole('button', { name: '확인 (2명)' })).toBeInTheDocument();
-            expect(screen.getByText('김철수(생산팀)')).toBeInTheDocument();
+            expect(screen.getByText('김철수')).toBeInTheDocument();
 
             await userEvent.click(deptCheckbox);
 
@@ -117,7 +117,7 @@ describe('AttendeeSelectDialog', () => {
         it('marks department checkbox indeterminate when only some users are selected', async () => {
             renderDeptDialog();
 
-            await userEvent.click(screen.getByText('홍길동(품질관리팀)'));
+            await userEvent.click(screen.getByText('홍길동'));
 
             expect(screen.getByRole('checkbox', { name: '품질관리팀 부서 선택' })).toHaveAttribute(
                 'data-indeterminate',
@@ -141,7 +141,7 @@ describe('AttendeeSelectDialog', () => {
             await userEvent.click(within(deptList).getByText('미지정'));
 
             expect(screen.getByText('박미정')).toBeInTheDocument();
-            expect(screen.queryByText('홍길동(품질관리팀)')).not.toBeInTheDocument();
+            expect(screen.queryByText('홍길동')).not.toBeInTheDocument();
         });
     });
 });
