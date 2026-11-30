@@ -120,6 +120,14 @@ export function ApprovalDraftHeader(props: ApprovalDraftHeaderProps) {
             {submitLabel}
           </Button>
         ) : null}
+        <Button
+          variant="outlined"
+          color="inherit"
+          startIcon={<ArrowLeft />}
+          onClick={onBack}
+        >
+          돌아가기
+        </Button>
         {onPrint ? (
           <Button
             variant="outlined"
@@ -131,14 +139,6 @@ export function ApprovalDraftHeader(props: ApprovalDraftHeaderProps) {
             출력
           </Button>
         ) : null}
-        <Button
-          variant="outlined"
-          color="inherit"
-          startIcon={<ArrowLeft />}
-          onClick={onBack}
-        >
-          돌아가기
-        </Button>
       </Stack>
     </Stack>
   );

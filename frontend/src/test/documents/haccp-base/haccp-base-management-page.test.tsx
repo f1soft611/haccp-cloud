@@ -551,6 +551,7 @@ describe('HaccpBaseManagementPage', () => {
       expect(updateHaccpBaseWorkMock.mock.calls[0][0]).toMatchObject({
         cycle: 'ANYTIME',
         expirationApply: true,
+        duplicateApply: true,
       });
     } finally {
       listHaccpBaseWorksMock.mockImplementation(original);

@@ -42,6 +42,12 @@ const USE_AT_OPTIONS = [
   { value: 'N', label: '미사용' },
 ] as const;
 
+// 주기 내 중복 등록 허용 여부. 허용이면 같은 주기에 여러 건 결재신청 가능
+const DUPLICATE_APPLY_OPTIONS = [
+  { value: 'Y', label: '허용' },
+  { value: 'N', label: '불허' },
+] as const;
+
 // 만료일 관리 양식이 미해당이 될 때 함께 비우는 값
 const EXPIRATION_RESET = {
   expirationApply: 'N',
@@ -54,12 +60,12 @@ function isExpirationTarget(categoryCode: string) {
     return categoryCode.startsWith('HCP-');
 }
 
-// HCP- 분류 업무는 작성주기 수시, 만료일 관리 해당으로 고정. 수시는 주차 기준을 못 쓰므로 일자 기준으로 되돌린다
+// HCP- 분류 업무는 작성주기 수시, 만료일 관리 해당, 주기 내 중복 등록 허용으로 고정. 수시는 주차 기준을 못 쓰므로 일자 기준으로 되돌린다
 export function applyHcpFixedValues(form: HaccpBaseCreateForm, categoryCode: string): HaccpBaseCreateForm {
     if (!isExpirationTarget(categoryCode)) {
         return form;
     }
-    return { ...form, ...WEEKDAY_ANCHOR_RESET, cycle: 'ANYTIME', expirationApply: 'Y' };
+    return { ...form, ...WEEKDAY_ANCHOR_RESET, cycle: 'ANYTIME', expirationApply: 'Y', duplicateApply: 'Y' };
 }
 
 export function HaccpBaseCreateDialog(props: {
@@ -192,6 +198,8 @@ export function HaccpBaseCreateDialog(props: {
                       ...(cycle === 'ANYTIME' ? {} : EXPIRATION_RESET),
                       // 주차 기준은 월 이상 주기만
                       ...(isMonthlyOrLongerCycle(cycle) ? {} : WEEKDAY_ANCHOR_RESET),
+                      // 수시는 같은 날 여러 건 등록이 기본이라 허용, 다른 주기는 불허로 시작
+                      duplicateApply: cycle === 'ANYTIME' ? 'Y' : 'N',
                   })
               }
               required
@@ -365,12 +373,22 @@ export function HaccpBaseCreateDialog(props: {
             </Stack>
         ) : null}
 
-        <AppSelect
-          label="사용여부"
-          value={value.useAt}
-          onChange={(useAt) => onChange({ ...value, useAt })}
-          options={USE_AT_OPTIONS}
-        />
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <AppSelect
+            fullWidth
+            label="사용여부"
+            value={value.useAt}
+            onChange={(useAt) => onChange({ ...value, useAt })}
+            options={USE_AT_OPTIONS}
+          />
+          <AppSelect
+            fullWidth
+            label="주기 내 중복 등록"
+            value={value.duplicateApply}
+            onChange={(duplicateApply) => onChange({ ...value, duplicateApply })}
+            options={DUPLICATE_APPLY_OPTIONS}
+          />
+        </Stack>
       </Stack>
 
       {assigneeDialogOpen ? (
