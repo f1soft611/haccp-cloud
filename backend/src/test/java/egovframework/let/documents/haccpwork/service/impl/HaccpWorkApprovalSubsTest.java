@@ -31,6 +31,37 @@ public class HaccpWorkApprovalSubsTest {
         return sub;
     }
 
+    private HaccpWorkApprovalSubVO calibSub(String vcKind) {
+        HaccpWorkApprovalSubVO sub = sub(501L, null, null, "2026-10-01", "2027-10-01");
+        sub.setVcKind(vcKind);
+        return sub;
+    }
+
+    @DisplayName("검교정은 검교정구분이 비면 필수값 400")
+    @Test
+    void validate_calibRequiresVcKind() {
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> HaccpWorkApprovalSubs.validate("HCP-CALIB", calibSub(" ")));
+        assertEquals("필수값을 입력하세요.", ex.getReason());
+        assertThrows(ResponseStatusException.class,
+                () -> HaccpWorkApprovalSubs.validate("HCP-CALIB", calibSub(null)));
+        assertDoesNotThrow(() -> HaccpWorkApprovalSubs.validate("HCP-CALIB", calibSub("INTERNAL")));
+    }
+
+    @DisplayName("검교정구분은 검교정일 때만 trim 해서 저장하고 그 외 분류는 null")
+    @Test
+    void toParams_vcKindOnlyForCalib() {
+        HaccpWorkApprovalSubVO sub = calibSub(" ACCREDITED ");
+        sub.setMaterialType("RAW");
+        sub.setCertificationUserId(7L);
+
+        assertEquals("ACCREDITED",
+                HaccpWorkApprovalSubs.toParams(10L, 77L, 5L, "HCP-CALIB", sub, 3001L, NOW).get("vcKind"));
+        assertNull(HaccpWorkApprovalSubs.toParams(10L, 77L, 5L, "HCP-VALID", sub, 3001L, NOW).get("vcKind"));
+        assertNull(HaccpWorkApprovalSubs.toParams(10L, 77L, 5L, "HCP-SQI", sub, 3001L, NOW).get("vcKind"));
+        assertNull(HaccpWorkApprovalSubs.toParams(10L, 77L, 5L, "HCP-HCERT", sub, 3001L, NOW).get("vcKind"));
+    }
+
     @DisplayName("4개 HCP 분류코드만 sub 대상이다")
     @Test
     void isSubCategory_onlyFourHcpCodes() {
@@ -62,8 +93,10 @@ public class HaccpWorkApprovalSubsTest {
     @DisplayName("날짜 형식이 틀리면 400")
     @Test
     void validate_rejectsBadDateFormat() {
+        HaccpWorkApprovalSubVO bad = sub(501L, null, null, "2026/10/01", "2027-10-01");
+        bad.setVcKind("INTERNAL");
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                () -> HaccpWorkApprovalSubs.validate("HCP-CALIB", sub(501L, null, null, "2026/10/01", "2027-10-01")));
+                () -> HaccpWorkApprovalSubs.validate("HCP-CALIB", bad));
         assertEquals("날짜 형식이 올바르지 않습니다.", ex.getReason());
     }
 
@@ -84,8 +117,10 @@ public class HaccpWorkApprovalSubsTest {
     @DisplayName("저장 파라미터는 분류코드의 대상 컬럼만 채우고 날짜를 yyyyMMdd 로 바꾼다")
     @Test
     void toParams_keepsOnlyCategoryTarget() {
+        HaccpWorkApprovalSubVO calibSub = sub(501L, "RAW", 7L, "2026-10-01", "2027-10-01");
+        calibSub.setVcKind("INTERNAL");
         Map<String, Object> calib = HaccpWorkApprovalSubs.toParams(
-                10L, 77L, 5L, "HCP-CALIB", sub(501L, "RAW", 7L, "2026-10-01", "2027-10-01"), 3001L, NOW);
+                10L, 77L, 5L, "HCP-CALIB", calibSub, 3001L, NOW);
         assertEquals(10L, calib.get("tenantId"));
         assertEquals(77L, calib.get("approvalId"));
         assertEquals(5L, calib.get("workId"));

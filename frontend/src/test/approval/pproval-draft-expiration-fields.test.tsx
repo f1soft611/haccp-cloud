@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppProviders } from '../../app/providers/AppProviders.tsx';
-import { ApprovalDraftExpirationFields } from '../../pages/documents/approvals/components/ApprovalDraftExpirationFields';
 import {
+    ApprovalDraftExpirationFields,
+    ApprovalDraftVcKindField,
+} from '../../pages/documents/approvals/components/ApprovalDraftExpirationFields';import {
     EMPTY_APPROVAL_SUB,
     getApprovalSubFieldConfig,
 } from '../../pages/documents/approvals/utils/approvalSubFields';
@@ -18,7 +20,13 @@ vi.mock('../../services/basicinfo/equipmentService', () => ({
 }));
 
 vi.mock('../../services/basicinfo/commonCodeService', () => ({
-    getCommonCodes: async () => ({ groups: [], details: [] }),
+    getCommonCodes: async () => ({
+        groups: [],
+        details: [
+            { groupCode: 'VC_KIND', code: 'INTERNAL', codeName: '자체', parentCodeName: '', useAt: true, sortOrder: 10, codeDesc: '' },
+            { groupCode: 'VC_KIND', code: 'ACCREDITED', codeName: '공인기관', parentCodeName: '', useAt: true, sortOrder: 20, codeDesc: '' },
+        ],
+    }),
 }));
 
 function equipment(
@@ -56,7 +64,7 @@ function renderCalibFields(
         <AppProviders>
             <ApprovalDraftExpirationFields
                 tenantCode="TENANT-A"
-                config={getApprovalSubFieldConfig('HCP-CALIB')!}
+                config={getApprovalSubFieldConfig('HCP-CALIB', true)!}
                 // 기존 -> value={EMPTY_APPROVAL_SUB}
                 // 변경 -> 인자로 받은 입력값
                 value={value}
@@ -109,7 +117,11 @@ describe('ApprovalDraftExpirationFields 설비 선택', () => {
         fireEvent.click(await screen.findByRole('option', { name: '저울' }));
 
         await waitFor(() =>
-            expect(onChange).toHaveBeenCalledWith({ ...EMPTY_APPROVAL_SUB, equipmentId: '2' }),
+            expect(onChange).toHaveBeenCalledWith({
+                ...EMPTY_APPROVAL_SUB,
+                equipmentId: '2',
+                vcKind: 'INTERNAL',
+            }),
         );
     });
 
@@ -137,5 +149,52 @@ describe('ApprovalDraftExpirationFields 설비 선택', () => {
 
         expect(await screen.findByRole('option', { name: '온도계(0~100℃)' })).toBeInTheDocument();
         expect(screen.getByRole('option', { name: '저울' })).toBeInTheDocument();
+    });
+});
+
+describe('검교정구분', () => {
+    it('설비를 바꾸면 검교정구분이 새 설비 값으로 바뀐다', async () => {
+        listEquipmentPagedMock.mockResolvedValue({
+            items: [equipment('1', '온도계'), equipment('2', '저울', { vcKind: 'ACCREDITED' })],
+            totalCount: 2,
+        });
+        const onChange = vi.fn();
+        renderCalibFields(onChange, { ...EMPTY_APPROVAL_SUB, equipmentId: '1', vcKind: 'INTERNAL' });
+
+        fireEvent.change(screen.getByRole('combobox', { name: /설비/ }), {
+            target: { value: '저울' },
+        });
+        fireEvent.click(await screen.findByRole('option', { name: '저울' }));
+
+        await waitFor(() =>
+            expect(onChange).toHaveBeenCalledWith(
+                expect.objectContaining({ equipmentId: '2', vcKind: 'ACCREDITED' }),
+            ),
+        );
+    });
+
+    it('검교정구분을 직접 고르면 onChange 로 코드가 전달된다', async () => {
+        const onChange = vi.fn();
+        render(
+            <AppProviders>
+                <ApprovalDraftVcKindField value="INTERNAL" onChange={onChange} />
+            </AppProviders>,
+        );
+
+        fireEvent.mouseDown(screen.getByRole('combobox', { name: /검교정구분/ }));
+        const listbox = await screen.findByRole('listbox');
+        fireEvent.click(await within(listbox).findByRole('option', { name: '공인기관' }));
+
+        expect(onChange).toHaveBeenCalledWith('ACCREDITED');
+    });
+
+    it('읽기 전용이면 검교정구분을 바꿀 수 없다', () => {
+        render(
+            <AppProviders>
+                <ApprovalDraftVcKindField value="INTERNAL" onChange={() => undefined} isReadOnly />
+            </AppProviders>,
+        );
+
+        expect(screen.getByRole('combobox', { name: /검교정구분/ })).toHaveAttribute('aria-disabled', 'true');
     });
 });

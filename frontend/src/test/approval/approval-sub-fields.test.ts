@@ -49,6 +49,7 @@ describe('validateApprovalSub', () => {
                 equipmentId: '501',
                 inspectedDate: '2027-10-02',
                 expirationDate: '2027-10-01',
+                vcKind: 'INTERNAL',
             }),
         ).toBe('만료일은 검사일 이후여야 합니다.');
     });
@@ -60,6 +61,30 @@ describe('validateApprovalSub', () => {
                 equipmentId: '501',
                 inspectedDate: '2026-10-01',
                 expirationDate: '2026-10-01',
+                vcKind: 'INTERNAL',
+            }),
+        ).toBe('');
+    });
+
+    it('검교정은 검교정구분이 비면 필수값 문구', () => {
+        expect(
+            validateApprovalSub(calib, {
+                ...EMPTY_APPROVAL_SUB,
+                equipmentId: '501',
+                inspectedDate: '2026-10-01',
+                expirationDate: '2027-10-01',
+            }),
+        ).toBe('필수값을 입력하세요.');
+    });
+
+    it('검교정구분은 검교정에서만 필수다', () => {
+        const sqi = getApprovalSubFieldConfig('HCP-SQI', true)!;
+        expect(
+            validateApprovalSub(sqi, {
+                ...EMPTY_APPROVAL_SUB,
+                materialType: 'RAW',
+                inspectedDate: '2026-10-01',
+                expirationDate: '2027-10-01',
             }),
         ).toBe('');
     });
@@ -73,6 +98,7 @@ describe('toApprovalSubRequest', () => {
                 equipmentId: '501',
                 inspectedDate: '2026-10-01',
                 expirationDate: '2027-10-01',
+                vcKind: 'INTERNAL',
             }),
         ).toEqual({
             equipmentId: 501,
@@ -80,6 +106,7 @@ describe('toApprovalSubRequest', () => {
             certificationUserId: undefined,
             inspectedDate: '2026-10-01',
             expirationDate: '2027-10-01',
+            vcKind: 'INTERNAL',
         });
         expect(toApprovalSubRequest(undefined)).toBeUndefined();
     });

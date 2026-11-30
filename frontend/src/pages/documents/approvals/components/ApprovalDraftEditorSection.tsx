@@ -28,6 +28,8 @@ type ApprovalDraftEditorSectionProps = {
   userId: string;
   metadataSection?: ReactNode;
   subFieldsSection?: ReactNode;
+  // 기안일 오른쪽 칸에 넣을 입력 (검교정 업무의 검교정구분). 없으면 빈 칸
+  draftDateSideField?: ReactNode;
   content: JSONContent;
   onChangeEditor?: (nextContent: JSONContent, nextHtml: string) => void;
   documentFieldValues: DocumentFieldValues;
@@ -48,6 +50,7 @@ export function ApprovalDraftEditorSection(
     drafterDisplayName,
     userId,
     metadataSection,
+    draftDateSideField,
     subFieldsSection,
     content,
     onChangeEditor,
@@ -186,6 +189,8 @@ export function ApprovalDraftEditorSection(
             slotProps={{ input: { readOnly: true } }}
             sx={{ minWidth: 0 }}
           />
+
+          {draftDateSideField}
 
           {subFieldsSection ? (
               <Box

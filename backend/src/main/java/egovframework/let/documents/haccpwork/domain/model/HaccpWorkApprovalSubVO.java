@@ -25,6 +25,9 @@ public class HaccpWorkApprovalSubVO implements Serializable {
     @Schema(description = "증명서 소유 사원 user_id (HCP-HCERT)")
     private Long certificationUserId;
 
+    @Schema(description = "검교정구분 공통코드 VC_KIND item_code (HCP-CALIB)")
+    private String vcKind;
+
     @Schema(description = "검사일(yyyy-MM-dd)")
     private String inspectedDate;
 

@@ -39,14 +39,16 @@ public class HaccpWorkApprovalSubs {
         return Boolean.TRUE.equals(expirationApply) && isSubCategory(categoryCode);
     }
 
-    /** 분류코드별 대상, 검사일, 만료일 필수와 날짜 순서를 검증한다. 오류면 400. */
+    /** 분류코드별 대상, 검사일, 만료일(검교정은 검교정구분 포함) 필수와 날짜 순서를 검증한다. 오류면 400. */
     static void validate(String categoryCode, HaccpWorkApprovalSubVO sub) {
         String code = categoryCode.trim();
         boolean hasTarget = sub != null && (
                 CALIB.equals(code) ? sub.getEquipmentId() != null
                         : HCERT.equals(code) ? sub.getCertificationUserId() != null
                           : StringUtils.hasText(sub.getMaterialType()));
+        boolean hasVcKind = !CALIB.equals(code) || (sub != null && StringUtils.hasText(sub.getVcKind()));
         if (!hasTarget
+                || !hasVcKind
                 || !StringUtils.hasText(sub.getInspectedDate())
                 || !StringUtils.hasText(sub.getExpirationDate())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "필수값을 입력하세요.");
@@ -74,6 +76,8 @@ public class HaccpWorkApprovalSubs {
         params.put("equipmentId", CALIB.equals(code) ? sub.getEquipmentId() : null);
         params.put("materialType", MATERIAL_CODES.contains(code) ? sub.getMaterialType().trim() : null);
         params.put("certificationUserId", HCERT.equals(code) ? sub.getCertificationUserId() : null);
+        // 검교정구분은 검교정 분류에서만 저장 (validate 통과 후라 CALIB 이면 값이 있음)
+        params.put("vcKind", CALIB.equals(code) ? sub.getVcKind().trim() : null);
         params.put("inspectedDate", parse(sub.getInspectedDate()).format(STORE_FORMATTER));
         params.put("expirationDate", parse(sub.getExpirationDate()).format(STORE_FORMATTER));
         params.put("actorLoginId", actorLoginId);

@@ -7,6 +7,7 @@ import { listEquipmentPaged } from '../../../../services/basicinfo/equipmentServ
 import type { ApprovalSubValues } from '../../../../services/documents/haccpBaseWorkService';
 import type { UserItem } from '../../../../services/organization/usersService';
 import { UserSelectDialog } from '../../../../shared/components/forms/UserSelectDialog';
+import { CommonCodeSelect } from '../../../../shared/components/forms/CommonCodeSelect';
 import { COMMON_CODE_GROUP } from '../../../../shared/constants/commonCodeGroups';
 import { useCommonCodeOptions } from '../../../../shared/hooks/useCommonCodeOptions';
 import {
@@ -73,24 +74,29 @@ export function ApprovalDraftExpirationFields(
     const selectedUserName =
         users.find((user) => user.id === value.certificationUserId)?.name ?? '';
 
-    // 검교정 업무에서 설비, 검교정일자, 설비 주기가 모두 있으면 차기예정일도 같이 세팅
-    const withNextCalibDate = (next: ApprovalSubValues): ApprovalSubValues => {
+    // 기존 -> 검교정 업무에서 설비, 검교정일자, 설비 주기가 모두 있으면 차기예정일도 같이 세팅
+    // 변경 -> 설비가 바뀌면 그 설비의 검교정구분(vcKind)도 같이 세팅
+    const withCalibDefaults = (next: ApprovalSubValues): ApprovalSubValues => {
         if (config.target !== 'equipment') {
             return next;
         }
-        const cycle = equipmentQuery.data?.items.find(
+        const selected = equipmentQuery.data?.items.find(
             (item) => item.id === next.equipmentId,
-        )?.vcCycle;
-        return cycle && next.inspectedDate
-            ? { ...next, expirationDate: calcNextCalibDate(next.inspectedDate, cycle) }
-            : next;
+        );
+        const withVcKind =
+            selected && next.equipmentId !== value.equipmentId
+                ? { ...next, vcKind: selected.vcKind }
+                : next;
+        return selected?.vcCycle && withVcKind.inspectedDate
+            ? { ...withVcKind, expirationDate: calcNextCalibDate(withVcKind.inspectedDate, selected.vcCycle) }
+            : withVcKind;
     };
 
     // 기존 -> 바뀐 값 하나만 넣어 onChange
     // 변경 -> 차기예정일을 직접 고친 경우가 아니면 검교정 차기예정일 재계산
     const change = (key: keyof ApprovalSubValues, next: string) => {
         const updated = { ...value, [key]: next };
-        onChange?.(key === 'expirationDate' ? updated : withNextCalibDate(updated));
+        onChange?.(key === 'expirationDate' ? updated : withCalibDefaults(updated));
     };
 
     const openUserDialog = () => {
@@ -204,5 +210,31 @@ export function ApprovalDraftExpirationFields(
                 sx={{ minWidth: 0 }}
             />
         </>
+    );
+}
+
+type ApprovalDraftVcKindFieldProps = {
+    value: string;
+    onChange: (vcKind: string) => void;
+    isReadOnly?: boolean;
+};
+
+// 검교정 기안의 검교정구분 선택박스. 기안일 오른쪽 칸에 들어간다 (설비관리와 같은 공통코드 VC_KIND)
+export function ApprovalDraftVcKindField({
+    value,
+    onChange,
+    isReadOnly = false,
+}: ApprovalDraftVcKindFieldProps) {
+    return (
+        <CommonCodeSelect
+            groupCode={COMMON_CODE_GROUP.VC_KIND}
+            label="검교정구분"
+            value={value}
+            onChange={onChange}
+            required
+            allowEmpty={false}
+            disabled={isReadOnly}
+            fullWidth
+        />
     );
 }

@@ -10,7 +10,10 @@ import { ApprovalAttachmentPanel } from './ApprovalAttachmentPanel';
 import type { DraftComment } from '../types';
 import type { ApprovalSubValues } from '../../../../services/documents/haccpBaseWorkService';
 import { getApprovalSubFieldConfig } from '../utils/approvalSubFields';
-import { ApprovalDraftExpirationFields } from './ApprovalDraftExpirationFields';
+import {
+  ApprovalDraftExpirationFields,
+  ApprovalDraftVcKindField,
+} from './ApprovalDraftExpirationFields';
 
 type ApprovalDraftContentProps = {
   baseId?: string;
@@ -129,6 +132,16 @@ export function ApprovalDraftContent(props: ApprovalDraftContentProps) {
                   value={sub}
                   onChange={onSubChange}
                   users={users}
+                  isReadOnly={isReadOnly}
+              />
+          ) : undefined
+        }
+        // 검교정(설비 대상) 업무만 기안일 옆에 검교정구분 선택
+        draftDateSideField={
+          subFieldConfig?.target === 'equipment' ? (
+              <ApprovalDraftVcKindField
+                  value={sub.vcKind}
+                  onChange={(vcKind) => onSubChange?.({ ...sub, vcKind })}
                   isReadOnly={isReadOnly}
               />
           ) : undefined

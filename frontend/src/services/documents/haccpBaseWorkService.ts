@@ -5,6 +5,8 @@ export type ApprovalSubValues = {
   equipmentId: string;
   materialType: string;
   certificationUserId: string;
+  // 검교정구분 공통코드 VC_KIND item_code (HCP-CALIB 만)
+  vcKind: string;
   inspectedDate: string;
   expirationDate: string;
 };
@@ -220,6 +222,7 @@ type RawHaccpBaseWorkItem = {
     equipmentId?: number | string | null;
     materialType?: string | null;
     certificationUserId?: number | string | null;
+    vcKind?: string | null;
     inspectedDate?: string | null;
     expirationDate?: string | null;
   } | null;
@@ -395,6 +398,7 @@ function normalizeApprovalSub(
     equipmentId: normalizeText(raw.equipmentId),
     materialType: normalizeText(raw.materialType),
     certificationUserId: normalizeText(raw.certificationUserId),
+    vcKind: normalizeText(raw.vcKind),
     inspectedDate: normalizeText(raw.inspectedDate),
     expirationDate: normalizeText(raw.expirationDate),
   };
@@ -411,6 +415,7 @@ export function toApprovalSubRequest(sub?: ApprovalSubValues) {
     certificationUserId: sub.certificationUserId
         ? Number(sub.certificationUserId)
         : undefined,
+    vcKind: sub.vcKind || undefined,
     inspectedDate: sub.inspectedDate || undefined,
     expirationDate: sub.expirationDate || undefined,
   };

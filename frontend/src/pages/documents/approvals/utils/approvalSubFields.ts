@@ -13,6 +13,7 @@ export const EMPTY_APPROVAL_SUB: ApprovalSubValues = {
     equipmentId: '',
     materialType: '',
     certificationUserId: '',
+    vcKind: '',
     inspectedDate: '',
     expirationDate: '',
 };
@@ -75,6 +76,7 @@ export function validateApprovalSub(
 ): string {
     if (
         !sub[getApprovalSubTargetKey(config)].trim() ||
+        (config.target === 'equipment' && !sub.vcKind.trim()) ||
         !sub.inspectedDate ||
         !sub.expirationDate
     ) {
