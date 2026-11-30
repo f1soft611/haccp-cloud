@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS tb_drafting_work_category (
     cata_code VARCHAR(50),
     expiration_apply CHAR(1) NOT NULL DEFAULT 'N',
     approval_apply CHAR(1) NOT NULL DEFAULT 'Y',
+    duplicate_apply CHAR(1) NOT NULL DEFAULT 'N',
     expiration_notice_status VARCHAR(10) NOT NULL DEFAULT 'NONE',
     expiration_notice_count INT4,
     work_start_date DATE,
@@ -96,6 +97,7 @@ CREATE TABLE IF NOT EXISTS tb_drafting_work_category (
         ON DELETE SET NULL,
     CONSTRAINT ck_drafting_work_category_expiration_apply CHECK (expiration_apply IN ('Y', 'N')),
     CONSTRAINT ck_drafting_work_category_approval_apply CHECK (approval_apply IN ('Y', 'N')),
+    CONSTRAINT ck_drafting_work_category_duplicate_apply CHECK (duplicate_apply IN ('Y', 'N')),
     CONSTRAINT ck_drafting_work_category_expiration_notice_status CHECK (expiration_notice_status IN ('NONE', 'DAY', 'MONTH', 'YEAR')),
     CONSTRAINT ck_drafting_work_category_expiration_notice_count CHECK (expiration_notice_count IS NULL OR expiration_notice_count > 0),
     CONSTRAINT ck_drafting_work_category_cycle_anchor CHECK (
