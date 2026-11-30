@@ -80,6 +80,9 @@ public class HaccpBaseWorkVO implements Serializable {
     @Schema(description = "결재 적용 여부")
     private boolean approvalApply;
 
+    @Schema(description = "주기 내 중복 등록 허용 여부")
+    private boolean duplicateApply;
+
     @Schema(description = "등록자")
     private String createdBy;
 
