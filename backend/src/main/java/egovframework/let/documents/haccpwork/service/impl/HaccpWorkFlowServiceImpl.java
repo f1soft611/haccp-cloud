@@ -95,7 +95,9 @@ public class HaccpWorkFlowServiceImpl extends EgovAbstractServiceImpl implements
         String reportDate = subCategory
                 ? resolveInspectedReportDate(work.getCycle(), anchorOf(work), payload.getSub().getInspectedDate())
                 : resolveReportDate(work.getCycle(), anchorOf(work), cycleDate, payload.getReportDate());
-        ensureCycleNotLocked(tenantId, workId, subCategory, reportDate);
+        // 만료일 관리 업무, 주기 내 중복 등록 허용 업무는 주기 잠금 없음
+        boolean skipCycleLock = subCategory || Boolean.TRUE.equals(work.getDuplicateApply());
+        ensureCycleNotLocked(tenantId, workId, skipCycleLock, reportDate);
         String responseCycleDate = LocalDate.parse(reportDate, DATE_FORMATTER).toString();
 
         LocalDateTime now = LocalDateTime.now();
@@ -245,7 +247,9 @@ public class HaccpWorkFlowServiceImpl extends EgovAbstractServiceImpl implements
         String reportDate = subCategory
                 ? resolveInspectedReportDate(work.getCycle(), anchorOf(work), payload.getSub().getInspectedDate())
                 : resolveReportDate(work.getCycle(), anchorOf(work), cycleDate, payload.getReportDate());
-        ensureCycleNotLocked(tenantId, workId, subCategory, reportDate);
+        // 만료일 관리 업무, 주기 내 중복 등록 허용 업무는 주기 잠금 없음
+        boolean skipCycleLock = subCategory || Boolean.TRUE.equals(work.getDuplicateApply());
+        ensureCycleNotLocked(tenantId, workId, skipCycleLock, reportDate);
 
         // 결재 미적용 문서는 결재선 없이 바로 완료되므로 검토자/승인자 검사 생략 추가
         boolean approvalApply = !Boolean.FALSE.equals(work.getApprovalApply());
@@ -1460,9 +1464,9 @@ public class HaccpWorkFlowServiceImpl extends EgovAbstractServiceImpl implements
 //        return haccpWorkDAO.selectLatestPreApplyApprovalIdByWorkAndLogin(params);
 //    }
 
-    // 같은 주기에 결재진행중/승인 문서가 있으면 409. 만료일 관리 업무는 주기 잠금 없음
-    private void ensureCycleNotLocked(Long tenantId, Long workId, boolean expirationWork, String reportDate) throws Exception {
-        if (expirationWork) {
+    // 같은 주기에 결재진행중/승인 문서가 있으면 409. 만료일 관리 업무, 주기 내 중복 등록 허용 업무(skipLock)는 주기 잠금 없음
+    private void ensureCycleNotLocked(Long tenantId, Long workId, boolean skipLock, String reportDate) throws Exception {
+        if (skipLock) {
             return;
         }
 

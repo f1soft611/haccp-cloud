@@ -93,6 +93,9 @@ public class HaccpWorkVO implements Serializable {
     @Schema(description = "결재 적용 여부 (null 이면 결재 적용)")
     private Boolean approvalApply;
 
+    @Schema(description = "주기 내 중복 등록 허용 여부 (null 이면 불허)")
+    private Boolean duplicateApply;
+
     @Schema(description = "만료일 관리 양식 해당 여부")
     private Boolean expirationApply;
 
