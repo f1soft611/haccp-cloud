@@ -3,7 +3,6 @@ import { Autocomplete, Box, TextField } from '@mui/material';
 import { AppDateField } from '../../../../shared/components/forms/AppDateField';
 import { AppTextField } from '../../../../shared/components/forms/AppTextField';
 import { useQuery } from '@tanstack/react-query';
-import { listEquipmentPaged } from '../../../../services/basicinfo/equipmentService';
 import type { ApprovalSubValues } from '../../../../services/documents/haccpBaseWorkService';
 import type { UserItem } from '../../../../services/organization/usersService';
 import { UserSelectDialog } from '../../../../shared/components/forms/UserSelectDialog';
@@ -17,6 +16,10 @@ import {
 } from '../utils/approvalSubFields';
 import { AppSelectIcon, appSelectPaperSx } from '../../../../shared/components/forms/AppSelect';
 import { formatUserLabel } from '../../../../shared/utils/userLabel';
+import {
+    approvalSubEquipmentQueryOptions,
+    formatEquipmentLabel,
+} from '../hooks/useApprovalSubPrintFields';
 
 type ApprovalDraftExpirationFieldsProps = {
     tenantCode: string;
@@ -38,33 +41,19 @@ export function ApprovalDraftExpirationFields(
     const materialTypeOptions = useCommonCodeOptions(
         COMMON_CODE_GROUP.MATERIAL_TYPE,
     );
-    // ponytail: 사용 중 설비 최대 1000건 한 번에 조회. 설비가 더 많아지면 검색형 Autocomplete 로 교체
     const equipmentQuery = useQuery({
-        queryKey: ['approval-sub-equipment', tenantCode],
-        queryFn: () =>
-            listEquipmentPaged({
-                tenantCode,
-                pageIndex: 1,
-                pageSize: 1000,
-                filterActive: 'Y',
-            }),
+        ...approvalSubEquipmentQueryOptions(tenantCode),
         enabled: config.target === 'equipment' && Boolean(tenantCode),
     });
 
     const targetKey = getApprovalSubTargetKey(config);
-    // 기존 -> 사원도 드롭다운 옵션으로 변환
-    // 변경 -> 사원은 UserSelectDialog 로 선택하므로 옵션 없음
     const targetOptions =
         config.target === 'equipment'
-            // 기존 -> 사용 중 설비 전체를 설비명(equipNm)만으로 표시
-            // 변경 -> 검교정 구분(vcKind)이 없는 설비 제외, 설비명(규격) 형식으로 표시 (규격 없으면 설비명만)
             ? (equipmentQuery.data?.items ?? [])
             .filter((item) => item.vcKind)
             .map((item) => ({
                 value: item.id,
-                label: item.equipSpec
-                    ? `${item.equipNm}(${item.equipSpec})`
-                    : item.equipNm,
+                label: formatEquipmentLabel(item),
             }))
             : config.target === 'materialType'
                 ? materialTypeOptions.map((option) => ({
