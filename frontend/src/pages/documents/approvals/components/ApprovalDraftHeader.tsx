@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Printer } from 'lucide-react';
 import { Button, Stack } from '@mui/material';
 import { PageHeader } from '../../../../shared/components/layout/PageHeader';
 import { APP_LABELS } from '../../../../shared/constants/labels';
@@ -20,6 +20,8 @@ type ApprovalDraftHeaderProps = {
   cancelSubmitDisabled?: boolean;
   tempSaveDisabled?: boolean;
   submitDisabled?: boolean;
+  onPrint?: () => void;
+  printDisabled?: boolean;
 };
 
 export function ApprovalDraftHeader(props: ApprovalDraftHeaderProps) {
@@ -40,6 +42,8 @@ export function ApprovalDraftHeader(props: ApprovalDraftHeaderProps) {
     deleteDisabled = false,
     tempSaveDisabled = false,
     submitDisabled = false,
+      onPrint,
+      printDisabled = false,
   } = props;
 
   return (
@@ -114,6 +118,17 @@ export function ApprovalDraftHeader(props: ApprovalDraftHeaderProps) {
             onClick={onSubmitApproval}
           >
             {submitLabel}
+          </Button>
+        ) : null}
+        {onPrint ? (
+          <Button
+            variant="outlined"
+            color="inherit"
+            startIcon={<Printer />}
+            disabled={printDisabled}
+            onClick={onPrint}
+          >
+            출력
           </Button>
         ) : null}
         <Button
