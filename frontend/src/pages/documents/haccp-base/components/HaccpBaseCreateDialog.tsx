@@ -252,7 +252,7 @@ export function HaccpBaseCreateDialog(props: {
             openOnFocus={false}
             forcePopupIcon={false}
             slotProps={{ paper: { sx: appSelectPaperSx } }}
-            getOptionLabel={(option) => option.name}
+            getOptionLabel={formatUserLabel}
             isOptionEqualToValue={(option, selected) =>
               option.id === selected.id
             }
@@ -283,7 +283,7 @@ export function HaccpBaseCreateDialog(props: {
             openOnFocus={false}
             forcePopupIcon={false}
             slotProps={{ paper: { sx: appSelectPaperSx } }}
-            getOptionLabel={(option) => option.name}
+            getOptionLabel={formatUserLabel}
             isOptionEqualToValue={(option, selected) =>
               option.id === selected.id
             }
@@ -291,7 +291,7 @@ export function HaccpBaseCreateDialog(props: {
               <TextField
                 {...params}
                 label="승인자"
-                placeholder="이름으로 검색"
+                placeholder="이름 또는 부서로 검색"
                 required={needsSigners} // 기존 -> required / 변경 -> 결재 적용일 때만 필수
                 data-select-state={value.approverId ? 'selected' : 'empty'}
               />
