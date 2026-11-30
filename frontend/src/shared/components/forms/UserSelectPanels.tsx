@@ -11,6 +11,7 @@ import {
     Typography,
 } from '@mui/material';
 import { AppTextField } from './AppTextField';
+import { formatUserLabel } from '../../utils/userLabel';
 import styles from '../sharedComponents.module.css';
 import { useSharedScope } from '../useSharedScope';
 import type { UserItem } from '../../../services/organization/usersService';
@@ -131,7 +132,7 @@ export function UserSelectPanels(props: UserSelectPanelsProps) {
                                                 disableRipple
                                             />
                                         </ListItemIcon>
-                                        <ListItemText primary={user.name} secondary={user.department || '-'} />
+                                        <ListItemText primary={formatUserLabel(user)} />
                                     </ListItemButton>
                                 ))}
                             </List>

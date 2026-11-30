@@ -37,8 +37,8 @@ describe('UserMultiSelectDialog', () => {
     it('confirms checked user ids in click order', async () => {
         const { onConfirm } = renderDialog();
 
-        await userEvent.click(screen.getByText('김철수'));
-        await userEvent.click(screen.getByText('홍길동'));
+        await userEvent.click(screen.getByText('김철수(생산팀)'));
+        await userEvent.click(screen.getByText('홍길동(품질관리팀)'));
         await userEvent.click(screen.getByRole('button', { name: '확인 (2명)' }));
 
         expect(onConfirm).toHaveBeenCalledWith(['u2', 'u1']);
@@ -47,7 +47,7 @@ describe('UserMultiSelectDialog', () => {
     it('starts with the given ids and unchecks on second click', async () => {
         const { onConfirm } = renderDialog(['u1', 'u2']);
 
-        await userEvent.click(screen.getByText('홍길동'));
+        await userEvent.click(screen.getByText('홍길동(품질관리팀)'));
         await userEvent.click(screen.getByRole('button', { name: '확인 (1명)' }));
 
         expect(onConfirm).toHaveBeenCalledWith(['u2']);
