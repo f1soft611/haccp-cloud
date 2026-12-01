@@ -17,12 +17,13 @@ type ApprovalPrintViewProps = {
   printedBy: string;
 };
 
-// 화면에서는 숨기고, 인쇄 때는 body 의 다른 요소를 모두 숨기고 이것만 A4 로 찍는다
+// 화면에서는 숨기고, 인쇄 때는 body 의 다른 요소를 모두 숨기고 이것만 A4 세로로 찍는다
 // ponytail: 쪽 번호는 @page 여백 박스 지원 브라우저(Chrome 131+)에서만 찍힘
+// 인쇄 대화상자 여백을 '없음' 으로 고르면 @page margin 은 무시된다(브라우저 동작)
 const PRINT_CSS = `
 .approval-print-root { display: none; }
 @page {
-  size: A4;
+  size: A4 portrait;
   margin: 15mm 12mm;
   @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; }
 }
@@ -39,9 +40,12 @@ const PRINT_CSS = `
   .approval-print-signers th,
   .approval-print-signers td { border: 1px solid #000; padding: 4px 6px; }
   .approval-print-meta th { width: 18%; background: #f2f2f2; text-align: left; }
-  .approval-print-signers { width: auto !important; margin-left: auto; }
-  .approval-print-signers td { width: 24mm; height: 18mm; text-align: center; vertical-align: middle; }
-  .approval-print-signers img { width: 14mm; height: 14mm; object-fit: contain; }
+  .approval-print-signers th,
+  .approval-print-signers td { font-size: 8pt; padding: 2px 4px; }
+  /* .approval-print-root table(0,1,1) 의 width: 100% 를 이기려고 선택자 우선순위를 0,2,0 으로 */
+  .approval-print-root .approval-print-signers { width: auto !important; margin-left: auto; }
+  .approval-print-signers td { width: 18mm; height: 12mm; text-align: center; vertical-align: middle; }
+  .approval-print-signers img { width: 10mm; height: 10mm; object-fit: contain; }
 }
 `;
 
