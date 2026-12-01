@@ -18,6 +18,7 @@ function buildRawItem(
         active: true,
         expirationApply: false,
         approvalApply: true,
+        duplicateApply: false,
         assigneeIds: [],
         referenceIds: [],
         assigneeMapped: true,
