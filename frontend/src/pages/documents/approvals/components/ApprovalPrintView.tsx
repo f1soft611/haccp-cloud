@@ -46,7 +46,8 @@ const PRINT_CSS = `
 `;
 
 export function ApprovalPrintView(props: ApprovalPrintViewProps) {
-  const { title, statusLabel, fields, signers, body, attachmentNames, printedAt, printedBy } = props;
+  // statusLabel 은 출력물에서 일단 숨김 (prop 은 되살리기 쉽게 유지)
+  const { title, fields, signers, body, attachmentNames, printedAt, printedBy } = props;
 
   // 표제부는 한 줄에 항목 2개씩
   const fieldRows: ApprovalPrintField[][] = [];
@@ -60,8 +61,9 @@ export function ApprovalPrintView(props: ApprovalPrintViewProps) {
       <ThemeProvider theme={appTheme}>
         <h1 style={{ fontSize: '18pt', textAlign: 'center', margin: '0 0 6mm' }}>{title}</h1>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '6mm', marginBottom: '4mm' }}>
-          <div>상태: <strong>{statusLabel}</strong></div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', gap: '6mm', marginBottom: '4mm' }}>
+          {/* 상태값은 출력물에서 일단 숨김
+          <div>상태: <strong>{props.statusLabel}</strong></div> */}
           {signers ? (
             <table className="approval-print-signers">
               <thead>
