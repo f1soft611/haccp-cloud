@@ -65,6 +65,9 @@ public class HaccpBaseWorkSaveRequestVO implements Serializable {
     @Schema(description = "결재 적용 여부")
     private Boolean approvalApply;
 
+    @Schema(description = "주기 내 중복 등록 허용 여부 (null 이면 불허)")
+    private Boolean duplicateApply;
+
     @Schema(description = "검토자 로그인 ID")
     private Long reviewerId;
 

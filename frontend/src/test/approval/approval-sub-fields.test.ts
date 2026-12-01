@@ -6,29 +6,31 @@ import {
     getApprovalSubTargetKey,
     toInitialApprovalSub,
     validateApprovalSub,
+    buildApprovalSubPrintFields,
 } from '../../pages/documents/approvals/utils/approvalSubFields';
 import { toApprovalSubRequest } from '../../services/documents/haccpBaseWorkService';
 
 describe('getApprovalSubFieldConfig', () => {
     it('4개 HCP 분류코드만 설정을 돌려준다', () => {
-        expect(getApprovalSubFieldConfig('HCP-CALIB')?.target).toBe('equipment');
-        expect(getApprovalSubFieldConfig('HCP-VALID')?.target).toBe('materialType');
-        expect(getApprovalSubFieldConfig('HCP-SQI')?.inspectedLabel).toBe('자가품질 검사일');
-        expect(getApprovalSubFieldConfig(' HCP-HCERT ')?.target).toBe('user');
-        expect(getApprovalSubFieldConfig('HCP-ETC')).toBeUndefined();
-        expect(getApprovalSubFieldConfig('HA')).toBeUndefined();
-        expect(getApprovalSubFieldConfig(undefined)).toBeUndefined();
+        expect(getApprovalSubFieldConfig('HCP-CALIB', true)?.target).toBe('equipment');
+        expect(getApprovalSubFieldConfig('HCP-VALID', true)?.target).toBe('materialType');
+        expect(getApprovalSubFieldConfig('HCP-SQI', true)?.inspectedLabel).toBe('자가품질 검사일');
+        expect(getApprovalSubFieldConfig(' HCP-HCERT ', true)?.target).toBe('user');
+        expect(getApprovalSubFieldConfig('HCP-ETC', true)).toBeUndefined();
+        expect(getApprovalSubFieldConfig('HA', true)).toBeUndefined();
+        expect(getApprovalSubFieldConfig(undefined, true)).toBeUndefined();
+        expect(getApprovalSubFieldConfig('HCP-CALIB', false)).toBeUndefined();
     });
 
     it('대상 종류별로 값 키가 정해진다', () => {
-        expect(getApprovalSubTargetKey(getApprovalSubFieldConfig('HCP-CALIB')!)).toBe('equipmentId');
-        expect(getApprovalSubTargetKey(getApprovalSubFieldConfig('HCP-SQI')!)).toBe('materialType');
-        expect(getApprovalSubTargetKey(getApprovalSubFieldConfig('HCP-HCERT')!)).toBe('certificationUserId');
+        expect(getApprovalSubTargetKey(getApprovalSubFieldConfig('HCP-CALIB', true)!)).toBe('equipmentId');
+        expect(getApprovalSubTargetKey(getApprovalSubFieldConfig('HCP-SQI', true)!)).toBe('materialType');
+        expect(getApprovalSubTargetKey(getApprovalSubFieldConfig('HCP-HCERT', true)!)).toBe('certificationUserId');
     });
 });
 
 describe('validateApprovalSub', () => {
-    const calib = getApprovalSubFieldConfig('HCP-CALIB')!;
+    const calib = getApprovalSubFieldConfig('HCP-CALIB', true)!;
 
     it('대상이나 날짜가 비어 있으면 필수값 문구', () => {
         expect(validateApprovalSub(calib, EMPTY_APPROVAL_SUB)).toBe('필수값을 입력하세요.');
@@ -152,5 +154,32 @@ describe('toInitialApprovalSub', () => {
 
     it('파라미터가 없으면 빈 sub 다', () => {
         expect(toInitialApprovalSub(undefined, new URLSearchParams(''))).toEqual(EMPTY_APPROVAL_SUB);
+    });
+});
+
+describe('buildApprovalSubPrintFields', () => {
+    const sub = { ...EMPTY_APPROVAL_SUB, inspectedDate: '2026-11-01', expirationDate: '2027-11-01' };
+
+    it('검교정은 설비명, 검교정구분, 검교정일자, 차기예정일 순서', () => {
+        const config = getApprovalSubFieldConfig('HCP-CALIB', true)!;
+        expect(
+            buildApprovalSubPrintFields(config, sub, { targetName: '저울(30kg)', vcKindName: '교정' }),
+        ).toEqual([
+            { label: '검교정설비명', value: '저울(30kg)' },
+            { label: '검교정구분', value: '교정' },
+            { label: '검교정일자', value: '2026-11-01' },
+            { label: '차기예정일', value: '2027-11-01' },
+        ]);
+    });
+
+    it('설비 외 대상은 검교정구분이 없고 빈 값은 - 로 찍는다', () => {
+        const config = getApprovalSubFieldConfig('HCP-HCERT', true)!;
+        expect(
+            buildApprovalSubPrintFields(config, EMPTY_APPROVAL_SUB, { targetName: '', vcKindName: '' }),
+        ).toEqual([
+            { label: '사원', value: '-' },
+            { label: '보건증 등록일', value: '-' },
+            { label: '보건증 유효기간', value: '-' },
+        ]);
     });
 });

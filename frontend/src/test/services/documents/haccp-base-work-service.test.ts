@@ -146,6 +146,16 @@ describe('haccpBaseWorkService', () => {
     ]);
   });
 
+  it('defaults duplicateApply to false when missing', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: [{ id: 1 }, { id: 2, duplicateApply: true }],
+    });
+
+    const result = await listHaccpBaseWorks({ tenantCode: 'TENANT-A' });
+
+    expect(result.map(({ duplicateApply }) => duplicateApply)).toEqual([false, true]);
+  });
+
   it('sends search conditions as query params and drops empty values', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: [] });
 
@@ -204,6 +214,7 @@ const WORK_SAVE_PAYLOAD = {
   cycleAnchorWeek: 1,
   cycleAnchorWeekday: 1,
   approvalApply: true,
+  duplicateApply: false,
   reviewerId: '4',
   approverId: '1',
   assigneeIds: [],
@@ -280,5 +291,17 @@ describe('haccpBaseWorkService 저장 실패 응답', () => {
     vi.mocked(apiClient.delete).mockResolvedValue({ data: '' });
 
     await expect(deleteHaccpWorkDraft({ tenantCode: 'T', approvalId: '9' })).resolves.toBeUndefined();
+  });
+
+  it('업무 등록, 수정 요청 본문에 주기 내 중복 등록 값을 보낸다', async () => {
+    const okResponse = { data: { resultCode: 200, result: { item: { draftingWorkCategoryId: 24 } } } };
+    vi.mocked(apiClient.post).mockResolvedValue(okResponse);
+    vi.mocked(apiClient.put).mockResolvedValue(okResponse);
+
+    await createHaccpBaseWork({ ...WORK_SAVE_PAYLOAD, duplicateApply: true });
+    await updateHaccpBaseWork({ ...WORK_SAVE_PAYLOAD, id: '24', duplicateApply: true });
+
+    expect(vi.mocked(apiClient.post).mock.calls[0][1]).toMatchObject({ duplicateApply: true });
+    expect(vi.mocked(apiClient.put).mock.calls[0][1]).toMatchObject({ duplicateApply: true });
   });
 });

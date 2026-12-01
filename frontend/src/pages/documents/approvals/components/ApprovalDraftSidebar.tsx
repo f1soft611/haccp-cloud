@@ -12,26 +12,7 @@ import type { HaccpBaseWorkItem } from '../../../../services/documents/haccpBase
 import type { UserItem } from '../../../../services/organization/usersService';
 import { ApprovalStatusChip } from '../../../../shared/components/data/ApprovalStatusChip';
 import { AppSelectIcon, appSelectPaperSx } from '../../../../shared/components/forms/AppSelect';
-import { formatUserLabel } from '../../../../shared/utils/userLabel';
-
-type SignerRole = 'drafter' | 'reviewer' | 'approver';
-
-type SignerLineItem = {
-  role: SignerRole;
-  roleLabel: string;
-  name: string;
-  appStatus?: string;
-  signatureImage?: string;
-  stampImage?: string;
-};
-
-const FALLBACK_STAMP_BY_ROLE: Record<SignerRole, string> = {
-  drafter: '/project.png',
-  reviewer: '/approve.png',
-  approver: '/approve.png',
-};
-
-const RETURN_STAMP_IMAGE = '/return.png';
+import { buildSignerLine } from '../utils/approvalSignerLine';
 
 type ApprovalDraftSidebarProps = {
   embedded?: boolean;
@@ -45,25 +26,6 @@ type ApprovalDraftSidebarProps = {
   onChangeReferences?: (next: string[]) => void;
   isReadOnly?: boolean;
 };
-
-function normalizeStatus(value: string | undefined): string {
-  return String(value ?? '')
-    .trim()
-    .toLowerCase();
-}
-
-function getStatusLabel(value: string): string {
-  if (value === 'approved') {
-    return '승인';
-  }
-  if (value === 'confirmed') {
-    return '확인';
-  }
-  if (value === 'returned') {
-    return '반려';
-  }
-  return '대기';
-}
 
 export function ApprovalDraftSidebar(props: ApprovalDraftSidebarProps) {
   const {
@@ -79,67 +41,13 @@ export function ApprovalDraftSidebar(props: ApprovalDraftSidebarProps) {
     isReadOnly = false,
   } = props;
 
-  const signerLine: SignerLineItem[] = [
-    {
-      role: 'drafter',
-      roleLabel: '기안',
-      name: drafterName || '-',
-      appStatus: work?.drafterAppStatus,
-      signatureImage: drafterProfile?.signatureImage,
-      stampImage: drafterProfile?.stampImage,
-    },
-    {
-      role: 'reviewer',
-      roleLabel: '검토',
-      name: work?.reviewerName || '-',
-      appStatus: work?.reviewerAppStatus,
-      signatureImage: reviewerProfile?.signatureImage,
-      stampImage: reviewerProfile?.stampImage,
-    },
-    {
-      role: 'approver',
-      roleLabel: '승인',
-      name: work?.approverName || '-',
-      appStatus: work?.approverAppStatus,
-      signatureImage: approverProfile?.signatureImage,
-      stampImage: approverProfile?.stampImage,
-    },
-  ];
-
-  const approvalStatus = String(work?.approvalStatusType ?? '')
-    .trim()
-    .toLowerCase();
-  const hasSubmitted =
-    approvalStatus.length > 0 && approvalStatus !== 'pre_apply';
-
-  const canShowSignerImage = (item: SignerLineItem): boolean => {
-    if (item.role === 'drafter') {
-      return hasSubmitted;
-    }
-
-    const signerStatus = normalizeStatus(item.appStatus);
-    return (
-      signerStatus === 'approved' ||
-      signerStatus === 'returned' ||
-      signerStatus === 'confirmed'
-    );
-  };
-
-  const resolveSignerImage = (item: SignerLineItem): string => {
-    if (normalizeStatus(item.appStatus) === 'returned') {
-      return RETURN_STAMP_IMAGE;
-    }
-
-    if (item.signatureImage && item.signatureImage.trim()) {
-      return item.signatureImage;
-    }
-
-    if (item.stampImage && item.stampImage.trim()) {
-      return item.stampImage;
-    }
-
-    return FALLBACK_STAMP_BY_ROLE[item.role];
-  };
+  const signerLine = buildSignerLine({
+      work,
+      drafterName,
+      drafterProfile,
+      reviewerProfile,
+      approverProfile,
+    });
 
   const content = (
     <Stack
@@ -201,17 +109,9 @@ export function ApprovalDraftSidebar(props: ApprovalDraftSidebarProps) {
                 <Typography variant="body2" fontWeight={700}>
                   {item.name}
                 </Typography>
-                <ApprovalStatusChip
-                  label={
-                    item.role === 'drafter' &&
-                    normalizeStatus(item.appStatus) === 'approved'
-                      ? '작성'
-                      : getStatusLabel(normalizeStatus(item.appStatus))
-                  }
-                />
-                {canShowSignerImage(item) ? (
-                  <Box
-                    sx={{
+                <ApprovalStatusChip label={item.statusLabel} />
+                {item.imageSrc ? (
+                  <Box sx={{
                       width: 34,
                       height: 34,
                       borderRadius: 1,
@@ -225,15 +125,14 @@ export function ApprovalDraftSidebar(props: ApprovalDraftSidebarProps) {
                   >
                     <Box
                       component="img"
-                      src={resolveSignerImage(item)}
+                      src={item.imageSrc}
                       alt={`${item.roleLabel} 이미지`}
                       onError={(event) => {
                         const target = event.currentTarget;
-                        const fallback = FALLBACK_STAMP_BY_ROLE[item.role];
-                        if (target.src.endsWith(fallback)) {
+                        if (target.src.endsWith(item.fallbackImageSrc)) {
                           return;
                         }
-                        target.src = fallback;
+                        target.src = item.fallbackImageSrc;
                       }}
                       sx={{
                         width: 30,
@@ -277,7 +176,7 @@ export function ApprovalDraftSidebar(props: ApprovalDraftSidebarProps) {
             disabled={isReadOnly}
             options={referenceOptions}
             value={selectedReferences}
-            getOptionLabel={(option) => formatUserLabel(option)}
+            getOptionLabel={(option) => option.name}
             isOptionEqualToValue={(option, selected) =>
               option.id === selected.id
             }
@@ -310,7 +209,6 @@ export function ApprovalDraftSidebar(props: ApprovalDraftSidebarProps) {
         p: { xs: 1.25, md: 1.75 },
         borderRadius: 3,
         border: '1px solid',
-        // 기존 -> isDarkMode 로 색 분기 / 변경 -> panel.lineBorder 토큰
         borderColor: 'panel.lineBorder',
         bgcolor: 'background.paper',
       }}

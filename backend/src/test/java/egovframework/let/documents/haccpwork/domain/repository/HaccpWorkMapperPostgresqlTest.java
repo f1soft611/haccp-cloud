@@ -96,4 +96,17 @@ class HaccpWorkMapperPostgresqlTest {
         assertTrue(xml.contains("AND ((es.status_type = 'approved' AND es.notice_reached) OR (es.status_type = 'rejected' AND NOT <include refid=\"finalOwnerConfirmPending\"><property name=\"doc\" value=\"es\"/></include>))"),
                 "만료일 관리 대상의 최종확인된 반려도 미작성 목록에 나와야 한다");
     }
+
+    // 업무 화면 주기 잠금(lk)에서 만료일 관리 업무와 주기 내 중복 등록 허용 업무를 빼는지 매퍼 XML 로 검사
+    @Test
+    void draftTemplateByWorkId_cycleLock_should_skip_duplicate_apply_work() throws Exception {
+        String xml = readMapper();
+        int queryStart = xml.indexOf("id=\"HaccpWorkDAO.selectDraftTemplateByWorkId\"");
+        int lockStart = xml.indexOf("SELECT TRUE AS cycle_locked", queryStart);
+        String lockBlock = xml.substring(lockStart, xml.indexOf(") lk ON TRUE", lockStart));
+        assertTrue(lockBlock.contains("AND COALESCE(w.expiration_apply, 'N') != 'Y'"),
+                "만료일 관리 업무는 주기 잠금에서 빠져야 한다");
+        assertTrue(lockBlock.contains("AND COALESCE(w.duplicate_apply, 'N') != 'Y'"),
+                "주기 내 중복 등록 허용 업무는 주기 잠금에서 빠져야 한다");
+    }
 }

@@ -56,6 +56,7 @@ const DEFAULT_CREATE_FORM: HaccpBaseCreateForm = {
   cycleAnchorWeek: '',
   cycleAnchorWeekday: '',
   approvalApply: 'Y',
+  duplicateApply: 'N',
   useAt: 'Y',
 };
 
@@ -96,6 +97,7 @@ function toRow(item: HaccpBaseWorkItem, index: number): HaccpBaseRow {
     cycleAnchorWeek: item.cycleAnchorWeek ?? null,
     cycleAnchorWeekday: item.cycleAnchorWeekday ?? null,
     approvalApply: item.approvalApply ? 'Y' : 'N',
+    duplicateApply: item.duplicateApply ? 'Y' : 'N',
     useAt: item.active ? 'Y' : 'N',
   };
 }
@@ -248,6 +250,7 @@ export function HaccpBaseManagementPage() {
       expirationNoticeCount: createForm.expirationNoticeCount ? Number(createForm.expirationNoticeCount) : null,
       ...toCycleAnchorPayload(createForm),
       approvalApply: createForm.approvalApply === 'Y',
+      duplicateApply: createForm.duplicateApply === 'Y',
       reviewerId: createForm.reviewerId,
       approverId: createForm.approverId,
       assigneeIds: createForm.assigneeIds,
@@ -274,6 +277,7 @@ export function HaccpBaseManagementPage() {
       expirationNoticeCount: row.expirationNoticeCount == null ? '' : String(row.expirationNoticeCount),
       ...toCycleAnchorForm(row),
       approvalApply: row.approvalApply,
+      duplicateApply: row.duplicateApply,
       useAt: row.useAt,
     }, findCategoryCode(row.categoryId)));
     setEditOpen(true);
@@ -305,6 +309,7 @@ export function HaccpBaseManagementPage() {
       expirationNoticeCount: editForm.expirationNoticeCount ? Number(editForm.expirationNoticeCount) : null,
       ...toCycleAnchorPayload(editForm),
       approvalApply: editForm.approvalApply === 'Y',
+      duplicateApply: editForm.duplicateApply === 'Y',
       reviewerId: editForm.reviewerId,
       approverId: editForm.approverId,
       assigneeIds: editForm.assigneeIds,

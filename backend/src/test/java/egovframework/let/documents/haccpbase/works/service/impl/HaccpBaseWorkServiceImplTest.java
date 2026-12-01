@@ -167,6 +167,21 @@ class HaccpBaseWorkServiceImplTest {
         assertEquals(1002L, params.get("approverId"));
     }
 
+    @DisplayName("주기 내 중복 등록 허용이면 Y, 값이 없으면 N 으로 저장된다")
+    @Test
+    void createWork_savesDuplicateApply() throws Exception {
+        HaccpBaseWorkDAO allowDao = mock(HaccpBaseWorkDAO.class);
+        HaccpBaseWorkSaveRequestVO allowPayload = stubCreate(allowDao, "ANYTIME");
+        allowPayload.setDuplicateApply(true);
+        new HaccpBaseWorkServiceImpl(allowDao, mock(EgovIdGnrService.class)).createWork(allowPayload, "3001");
+        assertEquals("Y", captureInsertParams(allowDao).get("duplicateApply"));
+
+        HaccpBaseWorkDAO defaultDao = mock(HaccpBaseWorkDAO.class);
+        HaccpBaseWorkSaveRequestVO defaultPayload = stubCreate(defaultDao, "DAY");
+        new HaccpBaseWorkServiceImpl(defaultDao, mock(EgovIdGnrService.class)).createWork(defaultPayload, "3001");
+        assertEquals("N", captureInsertParams(defaultDao).get("duplicateApply"));
+    }
+
     @DisplayName("만료일 관리 양식이면 만료일 안내 기준과 계산숫자가 그대로 저장된다")
     @Test
     void createWork_savesExpirationNoticeWhenExpirationApply() throws Exception {

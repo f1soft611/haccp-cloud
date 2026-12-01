@@ -35,6 +35,7 @@ export type HaccpBaseWorkItem = {
   expirationNoticeStatus?: string;
   expirationNoticeCount?: number | null;
   approvalApply: boolean;
+  duplicateApply: boolean;
   createdBy?: string;
   createdAt?: string;
   owner?: string;
@@ -138,6 +139,7 @@ type RawHaccpBaseWorkItem = {
   expirationNoticeStatus?: string | null;
   expirationNoticeCount?: number | string | null;
   approvalApply?: boolean | string | null;
+  duplicateApply?: boolean | string | null;
   createdBy?: string | number | null;
   createdAt?: string | null;
   owner?: string | null;
@@ -459,6 +461,8 @@ function normalizeItem(raw: RawHaccpBaseWorkItem): HaccpBaseWorkItem {
         normalizeText(raw.approvalApply) === ''
             ? true
             : normalizeBoolean(raw.approvalApply),
+    // 값이 없으면 불허(false)
+    duplicateApply: normalizeBoolean(raw.duplicateApply),
     createdBy: normalizeText(raw.createdBy),
     createdAt: normalizeText(raw.createdAt),
     owner: normalizeText(raw.owner),
@@ -761,6 +765,7 @@ export async function createHaccpBaseWork(payload: {
   cycleAnchorWeek: number | null;
   cycleAnchorWeekday: number | null;
   approvalApply: boolean;
+  duplicateApply: boolean;
   reviewerId?: string;
   approverId?: string;
   assigneeIds?: string[];
@@ -784,6 +789,7 @@ export async function createHaccpBaseWork(payload: {
       cycleAnchorWeek: payload.cycleAnchorWeek,
       cycleAnchorWeekday: payload.cycleAnchorWeekday,
       approvalApply: payload.approvalApply,
+      duplicateApply: payload.duplicateApply,
       reviewerId: payload.reviewerId ? Number(payload.reviewerId) : null,
       approverId: payload.approverId ? Number(payload.approverId) : null,
       assigneeIds: payload.assigneeIds ?? [],
@@ -817,6 +823,7 @@ export async function updateHaccpBaseWork(payload: {
   cycleAnchorWeek: number | null;
   cycleAnchorWeekday: number | null;
   approvalApply: boolean;
+  duplicateApply: boolean;
   reviewerId?: string;
   approverId?: string;
   assigneeIds?: string[];
@@ -840,6 +847,7 @@ export async function updateHaccpBaseWork(payload: {
       cycleAnchorWeek: payload.cycleAnchorWeek,
       cycleAnchorWeekday: payload.cycleAnchorWeekday,
       approvalApply: payload.approvalApply,
+      duplicateApply: payload.duplicateApply,
       reviewerId: payload.reviewerId ? Number(payload.reviewerId) : null,
       approverId: payload.approverId ? Number(payload.approverId) : null,
       assigneeIds: payload.assigneeIds ?? [],

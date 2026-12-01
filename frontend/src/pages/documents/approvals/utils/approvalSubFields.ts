@@ -116,3 +116,21 @@ export function toInitialApprovalSub(
         certificationUserId: read('certificationUserId'),
     };
 }
+
+export type ApprovalPrintField = { label: string; value: string };
+
+// 출력물 표제부에 넣을 만료일 관리 추가 항목. 대상명, 검교정구분명은 화면 표시와 같은 이름을 받는다
+export function buildApprovalSubPrintFields(
+    config: ApprovalSubFieldConfig,
+    sub: ApprovalSubValues,
+    names: { targetName: string; vcKindName: string },
+): ApprovalPrintField[] {
+    return [
+        { label: config.targetLabel, value: names.targetName || '-' },
+        ...(config.target === 'equipment'
+            ? [{ label: '검교정구분', value: names.vcKindName || '-' }]
+            : []),
+        { label: config.inspectedLabel, value: sub.inspectedDate || '-' },
+        { label: config.expirationLabel, value: sub.expirationDate || '-' },
+    ];
+}

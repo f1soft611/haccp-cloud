@@ -65,6 +65,7 @@
                extends="haccpWorkResult">
         <result property="cycleLocked" column="cycle_locked"/>
         <result property="expirationApply" column="expiration_apply"/>
+        <result property="duplicateApply" column="duplicate_apply"/>
         <result property="lockedApprovalId" column="locked_approval_id"/>
         <association property="sub"
                      javaType="egovframework.let.documents.haccpwork.domain.model.HaccpWorkApprovalSubVO">
@@ -1040,6 +1041,7 @@
             CASE WHEN w.use_at = 'Y' THEN TRUE ELSE FALSE END AS active,
             CASE WHEN w.approval_apply = 'N' THEN FALSE ELSE TRUE END AS approval_apply,
             CASE WHEN w.expiration_apply = 'Y' THEN TRUE ELSE FALSE END AS expiration_apply,
+            CASE WHEN w.duplicate_apply = 'Y' THEN TRUE ELSE FALSE END AS duplicate_apply,
             COALESCE(
               NULLIF(TRIM(CAST(cu_pre.user_id AS varchar)), ''),
               CAST(pre.login_id AS varchar)
@@ -1206,7 +1208,7 @@
           ORDER BY COALESCE(m.updated_at, m.created_at) DESC, m.electronic_approval_id DESC
           LIMIT 1
         ) pre ON TRUE
-        <!-- 만료일 관리 양식 업무만 제외, 최신 잠금 문서 ID 도 반환 -->
+        <!-- 기존 -> 만료일 관리 양식 업무만 제외 / 변경 -> 주기 내 중복 등록 허용 업무도 제외, 최신 잠금 문서 ID 도 반환 -->
         LEFT JOIN LATERAL (
           SELECT TRUE AS cycle_locked,
                  lm.electronic_approval_id AS locked_approval_id
@@ -1218,6 +1220,7 @@
             AND lm.report_date &gt;= TO_CHAR(<include refid="requestedCycleStart"/>, 'YYYYMMDD')
             AND lm.report_date &lt; TO_CHAR(<include refid="requestedCycleNext"/>, 'YYYYMMDD')
             AND COALESCE(w.expiration_apply, 'N') != 'Y'
+            AND COALESCE(w.duplicate_apply, 'N') != 'Y'
           ORDER BY COALESCE(lm.updated_at, lm.created_at) DESC, lm.electronic_approval_id DESC
           LIMIT 1
         ) lk ON TRUE
@@ -1291,6 +1294,7 @@
             CASE WHEN w.use_at = 'Y' THEN TRUE ELSE FALSE END AS active,
             CASE WHEN w.approval_apply = 'N' THEN FALSE ELSE TRUE END AS approval_apply,
             CASE WHEN w.expiration_apply = 'Y' THEN TRUE ELSE FALSE END AS expiration_apply,
+            CASE WHEN w.duplicate_apply = 'Y' THEN TRUE ELSE FALSE END AS duplicate_apply,
             COALESCE(
               NULLIF(TRIM(CAST(cu_main.user_id AS varchar)), ''),
               CAST(m.login_id AS varchar)

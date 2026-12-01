@@ -883,6 +883,40 @@ class HaccpWorkFlowServiceImplTest {
         verify(serviceHaccpWorkDAO).insertElectronicApprovalMain(anyMap());
     }
 
+    @DisplayName("주기 내 중복 등록 허용 업무는 같은 주기에 결재진행중 문서가 있어도 결재신청된다")
+    @Test
+    void submitDraft_duplicateApplySkipsCycleLock() throws Exception {
+        HaccpWorkFlowServiceImpl service = createServiceForSubmitChainTest(3001L, 4001L);
+        serviceDraftWork.setDuplicateApply(Boolean.TRUE);
+        when(serviceHaccpWorkDAO.selectCycleLockedApprovalCount(anyMap())).thenReturn(1);
+
+        HaccpWorkDraftSubmitRequestVO payload = new HaccpWorkDraftSubmitRequestVO();
+        payload.setTitle("같은 주기 두 번째 결재신청");
+
+        service.submitDraft(77L, "tenant_001", payload, "3001");
+
+        verify(serviceHaccpWorkDAO, never()).lockWorkCategoryRow(anyMap());
+        verify(serviceHaccpWorkDAO, never()).selectCycleLockedApprovalCount(anyMap());
+        verify(serviceHaccpWorkDAO).insertElectronicApprovalMain(anyMap());
+    }
+
+    @DisplayName("주기 내 중복 등록 허용 업무는 같은 주기에 승인 문서가 있어도 임시저장된다")
+    @Test
+    void saveTempDraft_duplicateApplySkipsCycleLock() throws Exception {
+        HaccpWorkFlowServiceImpl service = createServiceForSubmitChainTest(3001L, 4001L);
+        serviceDraftWork.setDuplicateApply(Boolean.TRUE);
+        when(serviceHaccpWorkDAO.selectCycleLockedApprovalCount(anyMap())).thenReturn(1);
+
+        HaccpWorkDraftTempSaveRequestVO payload = new HaccpWorkDraftTempSaveRequestVO();
+        payload.setTitle("같은 주기 두 번째 임시저장");
+
+        service.saveTempDraft(77L, "tenant_001", payload, "3001");
+
+        verify(serviceHaccpWorkDAO, never()).lockWorkCategoryRow(anyMap());
+        verify(serviceHaccpWorkDAO, never()).selectCycleLockedApprovalCount(anyMap());
+        verify(serviceHaccpWorkDAO).insertElectronicApprovalMain(anyMap());
+    }
+
     @DisplayName("임시저장 시 approvalId 문서가 다른 사람 기안이면 404 오류를 내고 저장하지 않는다")
     @Test
     void saveTempDraft_rejectsOtherOwnersApprovalId() throws Exception {

@@ -23,6 +23,7 @@
         <result property="expirationNoticeStatus" column="expiration_notice_status"/>
         <result property="expirationNoticeCount" column="expiration_notice_count"/>
         <result property="approvalApply" column="approval_apply"/>
+        <result property="duplicateApply" column="duplicate_apply"/>
         <result property="createdBy" column="created_by"/>
         <result property="createdAt" column="created_at"/>
         <result property="owner" column="owner"/>
@@ -70,6 +71,7 @@
             COALESCE(w.expiration_notice_status, 'NONE') AS expiration_notice_status,
             w.expiration_notice_count,
             CASE WHEN w.approval_apply = 'Y' THEN TRUE ELSE FALSE END AS approval_apply,
+            CASE WHEN w.duplicate_apply = 'Y' THEN TRUE ELSE FALSE END AS duplicate_apply,
             COALESCE(NULLIF(TRIM(cu.user_nm), ''), CAST(w.created_by AS varchar)) AS created_by,
             TO_CHAR(w.created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
             CONCAT('검토:', COALESCE(NULLIF(TRIM(ru.user_nm), ''), '-'), ' / 승인:', COALESCE(NULLIF(TRIM(au.user_nm), ''), '-')) AS owner,
@@ -190,6 +192,7 @@
             COALESCE(w.expiration_notice_status, 'NONE') AS expiration_notice_status,
             w.expiration_notice_count,
             CASE WHEN w.approval_apply = 'Y' THEN TRUE ELSE FALSE END AS approval_apply,
+            CASE WHEN w.duplicate_apply = 'Y' THEN TRUE ELSE FALSE END AS duplicate_apply,
             COALESCE(NULLIF(TRIM(cu.user_nm), ''), CAST(w.created_by AS varchar)) AS created_by,
             TO_CHAR(w.created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
             CONCAT('검토:', COALESCE(NULLIF(TRIM(ru.user_nm), ''), '-'), ' / 승인:', COALESCE(NULLIF(TRIM(au.user_nm), ''), '-')) AS owner,
@@ -358,6 +361,7 @@
             cycle_anchor_week,
             cycle_anchor_weekday,
             approval_apply,
+            duplicate_apply,
             use_at,
             delete_status,
             created_by,
@@ -385,6 +389,7 @@
             #{cycleAnchorWeek, jdbcType=SMALLINT},
             #{cycleAnchorWeekday, jdbcType=SMALLINT},
             #{approvalApply},
+            #{duplicateApply},
             #{useAt},
             'N',
             #{createdBy, jdbcType=BIGINT},
@@ -417,6 +422,7 @@
             cycle_anchor_week = #{cycleAnchorWeek, jdbcType=SMALLINT},
             cycle_anchor_weekday = #{cycleAnchorWeekday, jdbcType=SMALLINT},
             approval_apply = #{approvalApply},
+            duplicate_apply = #{duplicateApply},
             use_at = #{useAt},
             updated_by = #{updatedBy, jdbcType=BIGINT},
             updated_at = CURRENT_TIMESTAMP

@@ -8,6 +8,13 @@ import { useApprovalDraftComments } from './hooks/useApprovalDraftComments';
 import { useApprovalDraftWriteActions } from './hooks/useApprovalDraftWriteActions';
 import { useApprovalDraftWriteData } from './hooks/useApprovalDraftWriteData';
 import { canDeleteDraft } from './utils/approvalDraftUtils';
+import { NotionLikeEditor } from '../../../editor/components/NotionLikeEditor';
+import { resolveApprovalStatusView } from '../../../shared/utils/approvalStatus';
+import { ApprovalPrintView } from './components/ApprovalPrintView';
+import { useApprovalPrint } from './hooks/useApprovalPrint';
+import { useApprovalSubPrintFields } from './hooks/useApprovalSubPrintFields';
+import { buildSignerLine } from './utils/approvalSignerLine';
+import { getApprovalSubFieldConfig } from './utils/approvalSubFields';
 
 export function ApprovalDraftWritePage() {
   const navigate = useNavigate();
@@ -178,6 +185,17 @@ export function ApprovalDraftWritePage() {
       ? '최종 승인'
       : '검토 승인';
 
+  // 저장된 문서(결재문서 ID 있음)만 출력. 새로 작성 중인 미저장 기안서는 버튼 숨김
+  const canPrint = Boolean(approvalIdForComments);
+  const {
+    print,
+    preparing: printPreparing,
+    attachmentNames: printAttachmentNames,
+    printedAt,
+  } = useApprovalPrint({ tenantCode, approvalId: approvalIdForComments });
+  const subFieldConfig = getApprovalSubFieldConfig(work?.categoryCode, work?.expirationApply);
+  const subPrintFields = useApprovalSubPrintFields(tenantCode, subFieldConfig, sub, users);
+
   return (
     <Stack spacing={2.25}>
       <ApprovalDraftHeader
@@ -221,6 +239,8 @@ export function ApprovalDraftWritePage() {
         tempSaveDisabled={tempSaveDisabled}
         submitDisabled={submitDisabled}
         cancelSubmitDisabled={cancelSubmitDisabled}
+        onPrint={canPrint ? () => void print() : undefined}
+        printDisabled={printPreparing}
       />
 
       {errorMessage ? (
@@ -374,6 +394,53 @@ export function ApprovalDraftWritePage() {
           }}
           onClose={() => setDeleteConfirmOpen(false)}
       />
+      {canPrint ? (
+        <ApprovalPrintView
+          title={title || '-'}
+          statusLabel={
+            resolveApprovalStatusView({ approvalStatusType: normalizedApprovalStatus }).label
+          }
+          fields={[
+            { label: '업무분류', value: work?.categoryName || '-' },
+            { label: '업무명', value: work?.divisionName || '-' },
+            { label: '기안번호', value: work?.draftNumber || '-' },
+            { label: '기안자', value: drafterDisplayName || userId },
+            { label: '기안일', value: work?.createdAt || '-' },
+            // 화면과 같이 만료일 관리 업무는 검사일이 업무 기준일
+            { label: '업무 기준일', value: (subFieldConfig ? sub.inspectedDate : reportDate) || '-' },
+            ...subPrintFields,
+          ]}
+          signers={
+            approvalApply
+              ? buildSignerLine({
+                  work,
+                  drafterName: drafterDisplayName || userId,
+                  drafterProfile,
+                  reviewerProfile,
+                  approverProfile,
+                })
+              : undefined
+          }
+          body={
+            <NotionLikeEditor
+              content={resolvedEditorContent}
+              editable={false}
+              showToolbar={false}
+              enableSlashCommand={false}
+              enableTableContextMenu={false}
+              documentFieldDisplayMode="value"
+              canvasMinHeight={0}
+              editorMinHeight={0}
+              paperSx={{ border: 'none', boxShadow: 'none', bgcolor: '#fff' }}
+              onChange={() => undefined}
+              documentFieldValues={documentFieldValues}
+            />
+          }
+          attachmentNames={printAttachmentNames}
+          printedAt={printedAt}
+          printedBy={displayName || userId}
+        />
+      ) : null}
     </Stack>
   );
 }

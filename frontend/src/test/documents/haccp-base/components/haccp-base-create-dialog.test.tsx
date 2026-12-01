@@ -22,12 +22,14 @@ const EMPTY_FORM: HaccpBaseCreateForm = {
     cycleAnchorWeek: '',
     cycleAnchorWeekday: '',
     approvalApply: 'Y',
+    duplicateApply: 'N',
     useAt: 'Y',
 };
 
 const CYCLE_OPTIONS = [
     { code: 'WEEK', name: '주간' },
     { code: 'HALF', name: '반기' },
+    { code: 'ANYTIME', name: '수시' },
 ];
 
 // 폼 값과 onChange 스파이를 받아 다이얼로그를 그린다
@@ -93,5 +95,40 @@ describe('HaccpBaseCreateDialog 배치', () => {
         expect(screen.getByLabelText('시작 연월')).toBeInTheDocument();
         expect(screen.getByRole('combobox', { name: '주차' })).toBeInTheDocument();
         expect(screen.getByRole('combobox', { name: '요일' })).toBeInTheDocument();
+    });
+});
+
+describe('HaccpBaseCreateDialog 주기 내 중복 등록', () => {
+    it('사용여부 다음에 주기 내 중복 등록 셀렉트가 있고 허용으로 바꿀 수 있다', () => {
+        const onChange = renderDialog({});
+
+        const useAt = screen.getByRole('combobox', { name: '사용여부' });
+        const duplicate = screen.getByRole('combobox', { name: '주기 내 중복 등록' });
+        expect(duplicate).toHaveTextContent('불허');
+        // 사용여부가 중복 등록보다 DOM 상 앞
+        expect(useAt.compareDocumentPosition(duplicate) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+        fireEvent.mouseDown(duplicate);
+        fireEvent.click(screen.getByRole('option', { name: '허용' }));
+
+        expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ duplicateApply: 'Y' }));
+    });
+
+    it('작성주기를 수시로 바꾸면 허용으로 설정된다', () => {
+        const onChange = renderDialog({ cycle: 'WEEK' });
+
+        fireEvent.mouseDown(screen.getByRole('combobox', { name: /작성주기/ }));
+        fireEvent.click(screen.getByRole('option', { name: '수시' }));
+
+        expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ cycle: 'ANYTIME', duplicateApply: 'Y' }));
+    });
+
+    it('수시에서 다른 주기로 바꾸면 불허로 설정된다', () => {
+        const onChange = renderDialog({ cycle: 'ANYTIME', duplicateApply: 'Y' });
+
+        fireEvent.mouseDown(screen.getByRole('combobox', { name: /작성주기/ }));
+        fireEvent.click(screen.getByRole('option', { name: '주간' }));
+
+        expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ cycle: 'WEEK', duplicateApply: 'N' }));
     });
 });

@@ -32,6 +32,7 @@ const baseItem: TenantTodoCardItem = {
     active: true,
     expirationApply: false,
     approvalApply: true,
+    duplicateApply: false,
     assigneeIds: [],
     referenceIds: [],
     assigneeMapped: true,

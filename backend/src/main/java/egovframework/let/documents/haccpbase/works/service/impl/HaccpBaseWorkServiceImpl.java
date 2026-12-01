@@ -116,6 +116,8 @@ public class HaccpBaseWorkServiceImpl extends EgovAbstractServiceImpl implements
         putCycleAnchor(params, payload);
         boolean approvalApply = !Boolean.FALSE.equals(payload.getApprovalApply());
         params.put("approvalApply", approvalApply ? "Y" : "N");
+        // 주기 내 중복 등록 허용 여부, 값이 없으면 N
+        params.put("duplicateApply", Boolean.TRUE.equals(payload.getDuplicateApply()) ? "Y" : "N");
         params.put("reviewerId", approvalApply ? payload.getReviewerId() : null);
         params.put("approverId", approvalApply ? payload.getApproverId() : null);
         params.put("createdBy", actorLoginId);
@@ -168,6 +170,8 @@ public class HaccpBaseWorkServiceImpl extends EgovAbstractServiceImpl implements
         putCycleAnchor(params, payload);
         boolean approvalApply = !Boolean.FALSE.equals(payload.getApprovalApply());
         params.put("approvalApply", approvalApply ? "Y" : "N");
+        // 주기 내 중복 등록 허용 여부, 값이 없으면 N
+        params.put("duplicateApply", Boolean.TRUE.equals(payload.getDuplicateApply()) ? "Y" : "N");
         params.put("reviewerId", approvalApply ? payload.getReviewerId() : null);
         params.put("approverId", approvalApply ? payload.getApproverId() : null);
         params.put("updatedBy", actorLoginId);
