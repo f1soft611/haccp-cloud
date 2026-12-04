@@ -74,3 +74,34 @@ export function applyWorkOrdersToContent(
 
     return { content: visit(content), foundRow };
 }
+
+const TOKEN_SELECTOR = 'span[data-work-order-field]';
+
+// 용도: 업무 템플릿 HTML 의 작업지시 토큰 치환 (applyWorkOrdersToContent 와 같은 규칙)
+export function applyWorkOrdersToHtml(html: string, rows: WorkOrderFieldValues[]): string {
+    if (!html) return html;
+
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const fill = (root: ParentNode, valueOf: ValueOf) => {
+        root.querySelectorAll(TOKEN_SELECTOR).forEach((token) => {
+            token.replaceWith(doc.createTextNode(valueOf(token.getAttribute('data-work-order-field'))));
+        });
+    };
+
+    doc.querySelectorAll('tr').forEach((tr) => {
+        if (!tr.querySelector(TOKEN_SELECTOR)) return;
+        if (rows.length === 0) {
+            fill(tr, () => '');
+            return;
+        }
+        rows.forEach((row) => {
+            const clone = tr.cloneNode(true) as HTMLElement;
+            fill(clone, rowValue(row));
+            tr.before(clone);
+        });
+        tr.remove();
+    });
+
+    fill(doc.body, joinedValue(rows));
+    return doc.body.innerHTML;
+}

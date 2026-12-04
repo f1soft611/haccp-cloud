@@ -3,7 +3,7 @@ import { DOMParser, DOMSerializer, Node as PMNode } from '@tiptap/pm/model';
 import { describe, expect, it } from 'vitest';
 import { createBaseExtensions } from '../../../editor/extensions/baseExtensions';
 import { DocumentFieldWorkOrderExtension } from '../../../editor/extensions/documentFieldWorkOrderExtension';
-import { applyWorkOrdersToContent } from '../../../editor/utils/workOrderDraft';
+import { applyWorkOrdersToContent, applyWorkOrdersToHtml } from '../../../editor/utils/workOrderDraft';
 import type { WorkOrderFieldValues } from '../../../editor/utils/workOrderFields';
 
 const schema = getSchema([...createBaseExtensions(), DocumentFieldWorkOrderExtension]);
@@ -115,5 +115,48 @@ describe('applyWorkOrdersToContent', () => {
     it('치환 결과는 편집기 스키마에 맞는 문서다 (빈 text 노드 없음)', () => {
         const { content } = applyWorkOrdersToContent(template, [order({ workdtNo: 'A' })]);
         expect(() => PMNode.fromJSON(schema, content).check()).not.toThrow();
+    });
+});
+
+describe('applyWorkOrdersToHtml', () => {
+    const tokenHtml = (key: string) =>
+        `<span data-work-order-field="${key}" class="document-field-token">작업지시</span>`;
+    const html =
+        '<p>생산일지</p><table><tbody>' +
+        '<tr><td><p>번호</p></td><td><p>품명</p></td></tr>' +
+        `<tr><td><p>${tokenHtml('workdtNo')}</p></td><td><p>${tokenHtml('itemName')}</p></td></tr>` +
+        '<tr><td><p>합계</p></td><td><p></p></td></tr>' +
+        `</tbody></table><p>생산일: ${tokenHtml('productionDate')}</p>`;
+
+    it('토큰이 든 행을 작업지시 건수만큼 복제하고 바깥 토큰은 쉼표로 잇는다', () => {
+        const result = applyWorkOrdersToHtml(html, [
+            order({ workdtNo: 'A1', itemName: '배추김치', productionDate: '2026-12-04' }),
+            order({ workdtNo: 'A2', itemName: '깍두기', productionDate: '2026-12-05' }),
+        ]);
+        const container = document.createElement('div');
+        container.innerHTML = result;
+
+        const rows = [...container.querySelectorAll('tr')].map((tr) =>
+            [...tr.querySelectorAll('td')].map((td) => td.textContent),
+        );
+        expect(rows).toEqual([
+            ['번호', '품명'],
+            ['A1', '배추김치'],
+            ['A2', '깍두기'],
+            ['합계', ''],
+        ]);
+        expect(container.querySelector('[data-work-order-field]')).toBeNull();
+        expect(container.lastElementChild?.textContent).toBe('생산일: 2026-12-04, 2026-12-05');
+    });
+
+    it('작업지시가 없으면 반복 행 한 줄을 빈칸으로 남긴다', () => {
+        const container = document.createElement('div');
+        container.innerHTML = applyWorkOrdersToHtml(html, []);
+        expect(container.querySelectorAll('tr')).toHaveLength(3);
+        expect(container.querySelector('[data-work-order-field]')).toBeNull();
+    });
+
+    it('빈 문자열은 그대로 돌려준다', () => {
+        expect(applyWorkOrdersToHtml('', [])).toBe('');
     });
 });
