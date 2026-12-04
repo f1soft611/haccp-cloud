@@ -40,6 +40,7 @@ export function WorkOrderGrid(props: {
                     <TableCell align="center" width={140}>작업지시번호</TableCell>
                     <TableCell align="center">품명</TableCell>
                     <TableCell align="center" width={120}>생산계획일</TableCell>
+                    <TableCell align="center" width={120}>포장일</TableCell>
                     <TableCell align="center" width={120}>소비기한</TableCell>
                     <TableCell align="center" width={100}>생산량</TableCell>
                     <TableCell align="center" width={80}>단위</TableCell>
@@ -51,7 +52,7 @@ export function WorkOrderGrid(props: {
             <TableBody>
                 {rows.length === 0 ? (
                     <TableRow>
-                        <TableCell colSpan={10} align="center">
+                        <TableCell colSpan={11} align="center">
                             조회된 작업지시가 없습니다.
                         </TableCell>
                     </TableRow>
@@ -70,6 +71,7 @@ export function WorkOrderGrid(props: {
                         <TableCell align="center">{row.workdtNo}</TableCell>
                         <TableCell align="center">{row.itemName}</TableCell>
                         <TableCell align="center">{row.productionDate}</TableCell>
+                        <TableCell align="center">{row.packingDate || '-'}</TableCell>
                         <TableCell align="center">{row.expiryDate}</TableCell>
                         <TableCell align="center">{row.quantity?.toLocaleString() ?? '-'}</TableCell>
                         <TableCell align="center">{getCommonCodeName(unitOptions, row.unit) || '-'}</TableCell>
