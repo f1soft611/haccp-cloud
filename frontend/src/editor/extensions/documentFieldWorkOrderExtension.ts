@@ -43,7 +43,7 @@ export const DocumentFieldWorkOrderExtension = Node.create({
         const label = isWorkOrderFieldKey(fieldKey) ? WORK_ORDER_FIELD_LABELS[fieldKey] : '';
         return [
             'span',
-            mergeAttributes(HTMLAttributes, { class: 'document-field-token' }),
+            mergeAttributes(HTMLAttributes, { class: 'document-field-token document-field-token--work-order' }),
             `작업지시 ${label}`,
         ];
     },
