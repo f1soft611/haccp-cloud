@@ -1,10 +1,5 @@
-import type { WorkOrderFormValue } from './types';
-
-// 기존 -> SAMPLE_WORK_ORDERS: 백엔드 API 전까지 화면 확인용 샘플 데이터
-// 변경 -> tb_workdirect 조회로 대체되어 제거
-
-// 기존 -> filterWorkOrderRows(rows, search): 기간·품명 클라이언트 필터
-// 변경 -> 서버 조회 조건으로 대체되어 제거
+import type { WorkOrderFieldValues } from '../../../editor/utils/workOrderFields';
+import type { WorkOrderFormValue, WorkOrderRow } from './types';
 
 export type WorkOrderFormErrors = Partial<Record<keyof WorkOrderFormValue, string>>;
 
@@ -50,4 +45,18 @@ export function calcExpiryDate(
     // 1/31 + 1개월, 2/29 + 1년 처럼 없는 날이라 다음 달로 넘어가면 전달 말일로 맞춘다
     if (next.getUTCMonth() !== targetMonth % 12) next.setUTCDate(0);
     return next.toISOString().slice(0, 10);
+}
+
+// 용도: 업무 작성 화면으로 넘길 작업지시 값. 템플릿 토큰에 그대로 채우므로 표시용 문자열로 바꾼다 (단위는 코드명)
+export function toWorkOrderFieldValues(row: WorkOrderRow, unitName: string): WorkOrderFieldValues {
+    return {
+        workdtNo: row.workdtNo,
+        itemName: row.itemName,
+        productionDate: row.productionDate,
+        expiryDate: row.expiryDate,
+        quantity: row.quantity === null ? '' : row.quantity.toLocaleString(),
+        unit: unitName,
+        spec: row.spec,
+        remark: row.remark,
+    };
 }

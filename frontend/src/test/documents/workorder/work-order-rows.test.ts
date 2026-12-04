@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { WorkOrderFormValue } from '../../../pages/documents/work-order/types';
 import {
     calcExpiryDate,
+    toWorkOrderFieldValues,
     validateWorkOrderForm,
 } from '../../../pages/documents/work-order/workOrderRows';
 
@@ -88,5 +89,37 @@ describe('calcExpiryDate', () => {
 
     it('생산계획일이 비면 빈 문자열', () => {
         expect(calcExpiryDate('', 'MONTH', 6)).toBe('');
+    });
+});
+
+describe('toWorkOrderFieldValues', () => {
+    it('작업지시 행을 토큰 값 문자열로 바꾸고 단위는 넘겨받은 코드명을 쓴다', () => {
+        expect(
+            toWorkOrderFieldValues(
+                {
+                    ...validValue(),
+                    id: 'wo-1',
+                    workdtNo: '202612040001',
+                    quantity: 500,
+                    remark: '오전',
+                },
+                '킬로그램',
+            ),
+        ).toEqual({
+            workdtNo: '202612040001',
+            itemName: '배추김치',
+            productionDate: '2026-10-01',
+            expiryDate: '2026-10-31',
+            quantity: '500',
+            unit: '킬로그램',
+            spec: '10kg/박스',
+            remark: '오전',
+        });
+    });
+
+    it('생산량이 없으면 빈 문자열', () => {
+        expect(
+            toWorkOrderFieldValues({ ...validValue(), id: 'wo-1', workdtNo: 'N', quantity: null }, '').quantity,
+        ).toBe('');
     });
 });
