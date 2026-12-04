@@ -60,6 +60,20 @@ class WorkOrderServiceImplTest {
     }
 
     @Test
+    void 포장일이_없어도_통과한다() {
+        WorkOrderSaveRequestVO payload = valid();
+        payload.setPackingDate(" ");
+        assertDoesNotThrow(() -> WorkOrderServiceImpl.validate(payload));
+    }
+
+    @Test
+    void 포장일_형식_오류() {
+        WorkOrderSaveRequestVO payload = valid();
+        payload.setPackingDate("2026/10/16");
+        assertEquals("날짜 형식이 올바르지 않습니다: 2026/10/16", errorOf(payload));
+    }
+
+    @Test
     void 소비기한이_생산계획일보다_빠르면_오류() {
         WorkOrderSaveRequestVO payload = valid();
         payload.setExpirationDate("2026-10-14");
