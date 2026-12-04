@@ -102,7 +102,7 @@
         WHERE HISTORY_ID = #{historyId}
     </select>
 
-    <!-- 스케쥴러 실행 이력 등록 -->
+    <!-- 스케줄러 실행 이력 등록 (시작 시점, 문자열 시간은 timestamp로 형변환) -->
     <insert id="SchedulerHistoryDAO.insertSchedulerHistory" 
             parameterType="egovframework.let.scheduler.domain.model.SchedulerHistory"
             useGeneratedKeys="true" 
@@ -120,8 +120,8 @@
         ) VALUES (
             #{schedulerId},
             #{schedulerName},
-            #{startTime},
-            #{endTime},
+            CAST(NULLIF(#{startTime}, '') AS timestamp),
+            CAST(NULLIF(#{endTime}, '') AS timestamp),
             #{status},
             #{errorMessage},
             #{executionTimeMs},
@@ -132,7 +132,7 @@
     <!-- 스케쥴러 실행 이력 수정 -->
     <update id="SchedulerHistoryDAO.updateSchedulerHistory" parameterType="egovframework.let.scheduler.domain.model.SchedulerHistory">
         UPDATE SCHEDULER_HISTORY
-            SET END_TIME = #{endTime},
+            SET end_time = CAST(NULLIF(#{endTime}, '') AS timestamp),
                 STATUS = #{status},
                 ERROR_MESSAGE = #{errorMessage},
                 ERROR_STACK_TRACE = #{errorStackTrace},

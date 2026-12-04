@@ -11,6 +11,11 @@ import {
   type SlashCommandItem,
   type SlashCommandListHandle,
 } from '../components/SlashCommandList';
+import {
+  WORK_ORDER_FIELD_KEYS,
+  WORK_ORDER_FIELD_LABELS,
+  isWorkOrderFieldKey,
+} from '../utils/workOrderFields';
 
 type SlashCommandKey =
   | 'heading1'
@@ -27,7 +32,8 @@ type SlashCommandKey =
     | 'documentFieldAuthor'
     | 'documentFieldAttendees'
     | 'documentFieldCombo'
-    | 'documentFieldRadio';
+    | 'documentFieldRadio'
+    | `workOrder:${string}`;
 
 type SlashCommandOption = {
   key: SlashCommandKey;
@@ -122,6 +128,15 @@ const SLASH_OPTIONS: SlashCommandOption[] = [
     description: '공통코드(EDITOR_RADIO) 선택지로 된 라디오버튼을 추가합니다.',
     searchTerms: ['라디오', 'radio', '예아니오', '적합', '문서필드'],
   },
+  // 작업지시 필드 토큰: 토큰을 넣은 표 행이 작업지시 건수만큼 복제된다
+  ...WORK_ORDER_FIELD_KEYS.map(
+    (fieldKey): SlashCommandOption => ({
+      key: `workOrder:${fieldKey}`,
+      title: `작업지시: ${WORK_ORDER_FIELD_LABELS[fieldKey]}`,
+      description: '작업지시에서 업무 작성 시 이 행이 작업지시 건수만큼 복제되어 값이 채워집니다.',
+      searchTerms: ['작업지시', WORK_ORDER_FIELD_LABELS[fieldKey], fieldKey],
+    }),
+  ),
 ];
 
 function runSlashCommand(editor: Editor, range: Range, key: SlashCommandKey) {
@@ -225,6 +240,14 @@ function runSlashCommand(editor: Editor, range: Range, key: SlashCommandKey) {
 
   if (key === 'documentFieldRadio') {
     editor.chain().focus().deleteRange(range).insertDocumentFieldRadio().run();
+    return;
+  }
+
+  if (key.startsWith('workOrder:')) {
+    const fieldKey = key.slice('workOrder:'.length);
+    if (isWorkOrderFieldKey(fieldKey)) {
+      editor.chain().focus().deleteRange(range).insertDocumentFieldWorkOrder(fieldKey).run();
+    }
     return;
   }
 

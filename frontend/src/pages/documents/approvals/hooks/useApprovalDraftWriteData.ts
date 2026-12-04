@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { JSONContent } from '@tiptap/core';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import type { HaccpBaseWorkItem } from '../../../../services/documents/haccpBaseWorkService';
 import { getHaccpWorkDraftTemplate } from '../../../../services/documents/haccpBaseWorkService';
 import type { UserItem } from '../../../../services/organization/usersService';
@@ -11,6 +11,11 @@ import {
   resolveDocumentFieldValues,
   type DocumentFieldValues,
 } from '../../../../editor/utils/documentFieldValues';
+import { readWorkOrderRows } from '../../../../editor/utils/workOrderFields';
+import {
+  applyWorkOrdersToContent,
+  applyWorkOrdersToHtml,
+} from '../../../../editor/utils/workOrderDraft';
 import {
   parseTemplateJson,
   resolveApprovalTitle,
@@ -50,6 +55,7 @@ type UseApprovalDraftWriteDataResult = {
   resolvedEditorContent: JSONContent;
   resolvedEditorHtml: string;
   handleChangeEditor: (nextContent: JSONContent, nextHtml: string) => void;
+  missingWorkOrderRow: boolean; // 작업지시를 넘겨받았는데 템플릿에 작업지시 반복 행이 없음
   referenceOptions: UserItem[];
   selectedReferences: UserItem[];
   drafterProfile?: UserItem;
@@ -77,6 +83,7 @@ export function useApprovalDraftWriteData(): UseApprovalDraftWriteDataResult {
     searchParams.get('idType') === 'approval' ? 'approval' : 'work';
   const cycleDate = (searchParams.get('cycleDate') || '').trim();
   const fresh = searchParams.get('fresh') === 'true';
+  const location = useLocation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const tenantCode = useAuthStore((state) => state.tenantCode || '');
   const userId = useAuthStore((state) => state.userId || 'tenant_admin');
@@ -198,15 +205,29 @@ export function useApprovalDraftWriteData(): UseApprovalDraftWriteDataResult {
     };
   }, [departmentName, displayName, userId, usersQuery.data]);
 
-  const templateContent = useMemo(() => {
-    return parseTemplateJson(work?.templateJson);
-  }, [work?.templateJson]);
+  // 작업지시 목록에서 넘어온 작업지시 값 (일반 경로로 들어오면 빈 배열)
+  const workOrderRows = useMemo(() => readWorkOrderRows(location.state), [location.state]);
+
+  // 기존 -> 템플릿 JSON 그대로 / 변경 -> 업무(work)로 열 때 작업지시 토큰 반복 행 치환 (결재 문서는 이미 치환된 내용)
+  const workOrderApplied = useMemo(() => {
+    const parsed = parseTemplateJson(work?.templateJson);
+    return idType === 'work'
+      ? applyWorkOrdersToContent(parsed, workOrderRows)
+      : { content: parsed, foundRow: false };
+  }, [idType, work?.templateJson, workOrderRows]);
+  const templateContent = workOrderApplied.content;
+
+  const templateHtml = useMemo(() => {
+    const html = work?.templateHtml ?? '';
+    return idType === 'work' ? applyWorkOrdersToHtml(html, workOrderRows) : html;
+  }, [idType, work?.templateHtml, workOrderRows]);
+
+  const missingWorkOrderRow =
+    workOrderRows.length > 0 && Boolean(work) && !workOrderApplied.foundRow;
 
   const resolvedEditorContent =
     hasUserEdited && editorContent ? editorContent : templateContent;
-  const resolvedEditorHtml = hasUserEdited
-    ? editorHtml
-    : (work?.templateHtml ?? '');
+  const resolvedEditorHtml = hasUserEdited ? editorHtml : templateHtml;
 
   const referenceOptions = useMemo(() => {
     const reviewerId = work?.reviewerId || '';
@@ -430,6 +451,7 @@ export function useApprovalDraftWriteData(): UseApprovalDraftWriteDataResult {
     resolvedEditorContent,
     resolvedEditorHtml,
     handleChangeEditor,
+    missingWorkOrderRow,
     referenceOptions,
     selectedReferences,
     drafterProfile,

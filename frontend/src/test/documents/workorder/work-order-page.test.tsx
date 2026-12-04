@@ -10,6 +10,7 @@ const {
     updateWorkOrderMock,
     deleteWorkOrderMock,
     listMaterialsPagedMock,
+    listHaccpBaseWorksMock,
 } = vi.hoisted(() => ({
     listWorkOrdersPagedMock: vi.fn(async () => ({
         items: [
@@ -54,6 +55,10 @@ const {
         ],
         totalCount: 1,
     })),
+    listHaccpBaseWorksMock: vi.fn(async () => [
+        { id: 'work-10', categoryName: '생산', divisionName: '생산일지' },
+        { id: 'work-20', categoryName: '위생', divisionName: '위생점검표' },
+    ]),
 }));
 
 vi.mock('../../../services/documents/workOrderService', () => ({
@@ -78,6 +83,10 @@ vi.mock('../../../services/basicinfo/commonCodeService', () => ({
             { groupCode: 'EXPIRY_STATUS', code: 'MONTH', codeName: '개월', parentCodeName: '', useAt: true, sortOrder: 30, codeDesc: '' },
         ],
     }),
+}));
+
+vi.mock('../../../services/documents/haccpBaseWorkService', () => ({
+    listHaccpBaseWorks: listHaccpBaseWorksMock,
 }));
 
 function renderPage() {
@@ -299,5 +308,35 @@ describe('WorkOrderPage', () => {
         // 중복 요청이 뒤늦게 나가지 않는지 한 틱 더 기다린 뒤 확인
         await new Promise((resolve) => setTimeout(resolve, 50));
         expect(listWorkOrdersPagedMock).toHaveBeenCalledTimes(before + 1);
+    });
+
+    it('작업지시를 선택하고 업무를 고르면 선택한 작업지시와 함께 업무 작성 화면으로 이동한다', async () => {
+        renderPage();
+        const writeButton = await screen.findByRole('button', { name: /업무 작성/ });
+        expect(writeButton).toBeDisabled();
+
+        fireEvent.click(await screen.findByRole('checkbox', { name: '202610150001 선택' }));
+        expect(writeButton).toBeEnabled();
+
+        fireEvent.click(writeButton);
+        const dialog = await screen.findByRole('dialog');
+        fireEvent.change(within(dialog).getByLabelText('업무명 검색'), { target: { value: '생산' } });
+        expect(within(dialog).queryByText('위생점검표')).not.toBeInTheDocument();
+        fireEvent.click(await within(dialog).findByText('생산일지'));
+
+        expect(listHaccpBaseWorksMock).toHaveBeenCalledWith({ tenantCode: 'TENANT-A', active: 'Y' });
+        expect(window.location.pathname).toBe('/approvals/draft/work-10');
+        expect(window.location.search).toContain('idType=work');
+        expect(window.location.search).toContain('fresh=true');
+        expect(window.history.state.usr.workOrderRows).toEqual([
+            expect.objectContaining({ workdtNo: '202610150001', itemName: '배추김치', quantity: '500' }),
+        ]);
+    });
+
+    it('헤더 체크박스로 현재 페이지 전체를 선택한다', async () => {
+        renderPage();
+        fireEvent.click(await screen.findByRole('checkbox', { name: '전체 선택' }));
+        expect(screen.getByRole('checkbox', { name: '202610150001 선택' })).toBeChecked();
+        expect(screen.getByRole('button', { name: /업무 작성 \(1\)/ })).toBeEnabled();
     });
 });

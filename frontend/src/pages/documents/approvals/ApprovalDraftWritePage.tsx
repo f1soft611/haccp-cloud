@@ -48,6 +48,7 @@ export function ApprovalDraftWritePage() {
     resolvedEditorContent,
     resolvedEditorHtml,
     handleChangeEditor,
+    missingWorkOrderRow,
     referenceOptions,
     selectedReferences,
     drafterProfile,
@@ -246,6 +247,12 @@ export function ApprovalDraftWritePage() {
       {errorMessage ? (
         <Alert severity="error" onClose={clearErrorMessage}>
           {errorMessage}
+        </Alert>
+      ) : null}
+
+      {missingWorkOrderRow ? (
+        <Alert severity="info">
+          이 업무 템플릿에는 작업지시 행이 없습니다. 템플릿 표의 한 행에 작업지시 필드를 넣으면 선택한 작업지시가 채워집니다.
         </Alert>
       ) : null}
 

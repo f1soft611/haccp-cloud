@@ -1,6 +1,6 @@
 import { Trash } from 'lucide-react';
 import { EditPencilIcon } from '../../../../shared/components/data/EditPencilIcon';
-import { Stack, TableBody, TableCell, TableHead, TableRow, Tooltip } from '@mui/material';
+import { Checkbox, Stack, TableBody, TableCell, TableHead, TableRow, Tooltip } from '@mui/material';
 import { AdminGrid } from '../../../../shared/components/data/AdminGrid';
 import type { WorkOrderRow } from '../types';
 import { COMMON_CODE_GROUP } from '../../../../shared/constants/commonCodeGroups';
@@ -12,16 +12,31 @@ import {GridIconButton} from "../../../../shared/components/data/GridIconButton.
 
 export function WorkOrderGrid(props: {
     rows: WorkOrderRow[];
+    selectedIds: string[];
+    onToggle: (id: string) => void;
+    onToggleAll: (checked: boolean) => void;
     onEdit: (row: WorkOrderRow) => void;
     onDelete: (row: WorkOrderRow) => void;
 }) {
-    const { rows, onEdit, onDelete } = props;
+    const { rows, selectedIds, onToggle, onToggleAll, onEdit, onDelete } = props;
     const unitOptions = useCommonCodeOptions(COMMON_CODE_GROUP.ITEM_UNIT);
+    const allSelected = rows.length > 0 && rows.every((row) => selectedIds.includes(row.id));
+    const someSelected = !allSelected && rows.some((row) => selectedIds.includes(row.id));
 
     return (
         <AdminGrid ariaLabel="작업지시 목록">
             <TableHead>
                 <TableRow>
+                    <TableCell padding="checkbox" align="center">
+                        <Checkbox
+                            size="small"
+                            checked={allSelected}
+                            indeterminate={someSelected}
+                            disabled={rows.length === 0}
+                            onChange={(event) => onToggleAll(event.target.checked)}
+                            slotProps={{ input: { 'aria-label': '전체 선택' } }}
+                        />
+                    </TableCell>
                     <TableCell align="center" width={140}>작업지시번호</TableCell>
                     <TableCell align="center">품명</TableCell>
                     <TableCell align="center" width={120}>생산계획일</TableCell>
@@ -36,7 +51,7 @@ export function WorkOrderGrid(props: {
             <TableBody>
                 {rows.length === 0 ? (
                     <TableRow>
-                        <TableCell colSpan={9} align="center">
+                        <TableCell colSpan={10} align="center">
                             조회된 작업지시가 없습니다.
                         </TableCell>
                     </TableRow>
@@ -44,6 +59,14 @@ export function WorkOrderGrid(props: {
 
                 {rows.map((row) => (
                     <TableRow key={row.id} hover>
+                        <TableCell padding="checkbox" align="center">
+                            <Checkbox
+                                size="small"
+                                checked={selectedIds.includes(row.id)}
+                                onChange={() => onToggle(row.id)}
+                                slotProps={{ input: { 'aria-label': `${row.workdtNo} 선택` } }}
+                            />
+                        </TableCell>
                         <TableCell align="center">{row.workdtNo}</TableCell>
                         <TableCell align="center">{row.itemName}</TableCell>
                         <TableCell align="center">{row.productionDate}</TableCell>

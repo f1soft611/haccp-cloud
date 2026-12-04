@@ -25,10 +25,10 @@ const baseProps = {
 };
 
 describe('ApprovalPrintView', () => {
-    it('제목, 상태, 표제부 항목, 본문을 그린다', () => {
+    it('제목, 표제부 항목, 본문을 그리고 상태값은 숨긴다', () => {
         render(<ApprovalPrintView {...baseProps} />);
         expect(screen.getByText('2026-11-30_품질 점검')).toBeInTheDocument();
-        expect(screen.getByText('결재진행중')).toBeInTheDocument();
+        expect(screen.queryByText('결재진행중')).toBeNull();
         expect(screen.getByText('위생관리')).toBeInTheDocument();
         expect(screen.getByText('EA-2026-0001')).toBeInTheDocument();
         expect(screen.getByText('본문 점검 내용')).toBeInTheDocument();

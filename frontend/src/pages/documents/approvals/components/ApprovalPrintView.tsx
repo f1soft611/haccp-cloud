@@ -17,12 +17,13 @@ type ApprovalPrintViewProps = {
   printedBy: string;
 };
 
-// 화면에서는 숨기고, 인쇄 때는 body 의 다른 요소를 모두 숨기고 이것만 A4 로 찍는다
+// 화면에서는 숨기고, 인쇄 때는 body 의 다른 요소를 모두 숨기고 이것만 A4 세로로 찍는다
 // ponytail: 쪽 번호는 @page 여백 박스 지원 브라우저(Chrome 131+)에서만 찍힘
+// 인쇄 대화상자 여백을 '없음' 으로 고르면 @page margin 은 무시된다(브라우저 동작)
 const PRINT_CSS = `
 .approval-print-root { display: none; }
 @page {
-  size: A4;
+  size: A4 portrait;
   margin: 15mm 12mm;
   @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; }
 }
@@ -39,14 +40,18 @@ const PRINT_CSS = `
   .approval-print-signers th,
   .approval-print-signers td { border: 1px solid #000; padding: 4px 6px; }
   .approval-print-meta th { width: 18%; background: #f2f2f2; text-align: left; }
-  .approval-print-signers { width: auto !important; margin-left: auto; }
-  .approval-print-signers td { width: 24mm; height: 18mm; text-align: center; vertical-align: middle; }
-  .approval-print-signers img { width: 14mm; height: 14mm; object-fit: contain; }
+  .approval-print-signers th,
+  .approval-print-signers td { font-size: 8pt; padding: 2px 4px; }
+  /* .approval-print-root table(0,1,1) 의 width: 100% 를 이기려고 선택자 우선순위를 0,2,0 으로 */
+  .approval-print-root .approval-print-signers { width: auto !important; margin-left: auto; }
+  .approval-print-signers td { width: 18mm; height: 12mm; text-align: center; vertical-align: middle; }
+  .approval-print-signers img { width: 10mm; height: 10mm; object-fit: contain; }
 }
 `;
 
 export function ApprovalPrintView(props: ApprovalPrintViewProps) {
-  const { title, statusLabel, fields, signers, body, attachmentNames, printedAt, printedBy } = props;
+  // statusLabel 은 출력물에서 일단 숨김 (prop 은 되살리기 쉽게 유지)
+  const { title, fields, signers, body, attachmentNames, printedAt, printedBy } = props;
 
   // 표제부는 한 줄에 항목 2개씩
   const fieldRows: ApprovalPrintField[][] = [];
@@ -60,8 +65,9 @@ export function ApprovalPrintView(props: ApprovalPrintViewProps) {
       <ThemeProvider theme={appTheme}>
         <h1 style={{ fontSize: '18pt', textAlign: 'center', margin: '0 0 6mm' }}>{title}</h1>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '6mm', marginBottom: '4mm' }}>
-          <div>상태: <strong>{statusLabel}</strong></div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', gap: '6mm', marginBottom: '4mm' }}>
+          {/* 상태값은 출력물에서 일단 숨김
+          <div>상태: <strong>{props.statusLabel}</strong></div> */}
           {signers ? (
             <table className="approval-print-signers">
               <thead>
