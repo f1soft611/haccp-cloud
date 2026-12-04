@@ -30,6 +30,7 @@ import {
   StyledTableCell,
   StyledTableHeader,
 } from '../extensions/tableCellStyleExtensions';
+import { DocumentFieldWorkOrderExtension } from '../extensions/documentFieldWorkOrderExtension';
 import { Selection } from '@tiptap/pm/state';
 import type { DocumentFieldValues } from '../utils/documentFieldValues';
 import {
@@ -131,6 +132,7 @@ export function NotionLikeEditor(props: NotionLikeEditorProps) {
       DocumentFieldAttendeesExtension,
       DocumentFieldComboExtension,
       DocumentFieldRadioExtension,
+      DocumentFieldWorkOrderExtension,  // 작업지시 필드 토큰 (작업지시에서 업무 작성 시 반복 행 치환)
       EditorImageExtension,
       TaskList,
       TaskItem.configure({
