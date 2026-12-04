@@ -15,6 +15,7 @@
         <result property="unit" column="unit"/>
         <result property="prodPlanDate" column="prodPlanDate"/>
         <result property="expirationDate" column="expirationDate"/>
+        <result property="packingDate" column="packingDate"/>
         <result property="prodplanQty" column="prodplanQty"/>
         <result property="prodMemo" column="prodMemo"/>
         <result property="expiryedStatus" column="expiryedStatus"/>
@@ -32,6 +33,7 @@
         m.unit                                       AS unit,
         TO_CHAR(w.prod_plan_date, 'YYYY-MM-DD')      AS prodPlanDate,
         TO_CHAR(w.expiration_date, 'YYYY-MM-DD')     AS expirationDate,
+        TO_CHAR(w.packing_date, 'YYYY-MM-DD')        AS packingDate,
         w.prodplan_qty                               AS prodplanQty,
         w.prod_memo                                  AS prodMemo,
         m.expiryed_status                            AS expiryedStatus,
@@ -158,6 +160,7 @@
             prod_plan_date,
             material_id,
             expiration_date,
+            packing_date,
             prodplan_qty,
             prod_memo,
             use_at,
@@ -172,6 +175,7 @@
                      CAST(#{prodPlanDate} AS date),
                      #{materialId},
                      CAST(#{expirationDate} AS date),
+                     CAST(#{packingDate, jdbcType=VARCHAR} AS date),
                      #{prodplanQty},
                      #{prodMemo, jdbcType=VARCHAR},
                      'Y',
@@ -191,6 +195,7 @@
             material_id     = #{materialId},
             prod_plan_date  = CAST(#{prodPlanDate} AS date),
             expiration_date = CAST(#{expirationDate} AS date),
+            packing_date    = CAST(#{packingDate, jdbcType=VARCHAR} AS date),
             prodplan_qty    = #{prodplanQty},
             prod_memo       = #{prodMemo, jdbcType=VARCHAR},
             updated_by      = #{updatedBy, jdbcType=VARCHAR},

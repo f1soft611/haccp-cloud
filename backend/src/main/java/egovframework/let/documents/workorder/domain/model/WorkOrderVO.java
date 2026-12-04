@@ -50,6 +50,9 @@ public class WorkOrderVO implements Serializable {
     @Schema(description = "소비기한(yyyy-MM-dd)")
     private String expirationDate;
 
+    @Schema(description = "포장일(yyyy-MM-dd)")
+    private String packingDate;
+
     @Schema(description = "생산량")
     private BigDecimal prodplanQty;
 

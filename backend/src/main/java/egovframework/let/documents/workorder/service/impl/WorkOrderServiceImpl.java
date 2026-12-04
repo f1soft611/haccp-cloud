@@ -189,6 +189,7 @@ public class WorkOrderServiceImpl extends EgovAbstractServiceImpl implements Wor
         params.put("materialId", payload.getMaterialId());
         params.put("prodPlanDate", payload.getProdPlanDate().trim());
         params.put("expirationDate", payload.getExpirationDate().trim());
+        params.put("packingDate", normalizeNullable(payload.getPackingDate()));
         params.put("prodplanQty", payload.getProdplanQty());
         params.put("prodMemo", normalizeNullable(payload.getProdMemo()));
         return params;
