@@ -3,6 +3,7 @@ export const WORK_ORDER_FIELD_LABELS = {
     workdtNo: '작업지시번호',
     itemName: '품명',
     productionDate: '생산계획일',
+    packingDate: '포장일',
     expiryDate: '소비기한',
     quantity: '생산량',
     unit: '단위',

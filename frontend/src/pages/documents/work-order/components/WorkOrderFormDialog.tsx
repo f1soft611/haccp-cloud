@@ -24,6 +24,7 @@ const EMPTY_VALUE: WorkOrderFormValue = {
     materialId: '',
     itemName: '',
     productionDate: '',
+    packingDate: '',
     expiryDate: '',
     quantity: null,
     unit: '',
@@ -147,7 +148,7 @@ export function WorkOrderFormDialog(props: {
                             }}
                         />
                     </Grid>
-                    <Grid size={{ xs: 12, sm: 6 }}>
+                    <Grid size={{ xs: 12, sm: 4 }}>
                         {/* 기존 -> 생산일자 / 변경 -> 생산계획일, 변경 시 소비기한 자동 계산 */}
                         <AppDateField
                             required
@@ -159,7 +160,16 @@ export function WorkOrderFormDialog(props: {
                             helperText={errors.productionDate}
                         />
                     </Grid>
-                    <Grid size={{ xs: 12, sm: 6 }}>
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                        {/* 포장일: 선택 입력, 소비기한 계산과 무관 */}
+                        <AppDateField
+                            size="small"
+                            label="포장일"
+                            value={value.packingDate}
+                            onChange={(nextValue) => setField('packingDate', nextValue)}
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 4 }}>
                         <AppDateField
                             required
                             size="small"

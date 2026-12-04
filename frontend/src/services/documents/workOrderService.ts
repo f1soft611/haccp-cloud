@@ -20,6 +20,7 @@ export type WorkOrderItem = {
     materialId: string;
     itemName: string;
     productionDate: string;
+    packingDate: string;
     expiryDate: string;
     quantity: number | null;
     unit: string;
@@ -51,6 +52,7 @@ type RawWorkOrderItem = Partial<{
     materialId: string | number;
     materialName: string;
     prodPlanDate: string;
+    packingDate: string | null;
     expirationDate: string;
     prodplanQty: number | string | null;
     unit: string;
@@ -70,6 +72,7 @@ function normalizeWorkOrderItem(raw: RawWorkOrderItem): WorkOrderItem {
         materialId: String(raw.materialId ?? ''),
         itemName: String(raw.materialName ?? ''),
         productionDate: String(raw.prodPlanDate ?? ''),
+        packingDate: String(raw.packingDate ?? ''),
         expiryDate: String(raw.expirationDate ?? ''),
         quantity: qty !== null && Number.isFinite(qty) ? qty : null,
         unit: String(raw.unit ?? ''),
@@ -92,6 +95,7 @@ function toRequestBody(value: WorkOrderSaveValue) {
         materialId: Number(value.materialId),
         prodPlanDate: value.productionDate,
         expirationDate: value.expiryDate,
+        packingDate: value.packingDate,
         prodplanQty: value.quantity,
         prodMemo: value.remark,
     };

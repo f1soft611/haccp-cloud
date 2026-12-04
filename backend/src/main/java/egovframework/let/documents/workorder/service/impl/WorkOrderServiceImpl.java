@@ -143,6 +143,10 @@ public class WorkOrderServiceImpl extends EgovAbstractServiceImpl implements Wor
         if (expirationDate.isBefore(prodPlanDate)) {
             throw new IllegalArgumentException("소비기한은 생산계획일 이후여야 합니다.");
         }
+        // 포장일은 선택 입력: 값이 있을 때만 날짜 형식 확인
+        if (StringUtils.hasText(payload.getPackingDate())) {
+            parseRequiredDate(payload.getPackingDate(), "포장일을 입력하세요.");
+        }
         BigDecimal qty = payload.getProdplanQty();
         if (qty == null || qty.signum() <= 0) {
             throw new IllegalArgumentException("생산량은 0보다 커야 합니다.");
@@ -185,6 +189,7 @@ public class WorkOrderServiceImpl extends EgovAbstractServiceImpl implements Wor
         params.put("materialId", payload.getMaterialId());
         params.put("prodPlanDate", payload.getProdPlanDate().trim());
         params.put("expirationDate", payload.getExpirationDate().trim());
+        params.put("packingDate", normalizeNullable(payload.getPackingDate()));
         params.put("prodplanQty", payload.getProdplanQty());
         params.put("prodMemo", normalizeNullable(payload.getProdMemo()));
         return params;

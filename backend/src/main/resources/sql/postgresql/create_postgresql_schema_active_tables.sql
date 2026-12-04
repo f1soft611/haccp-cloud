@@ -406,6 +406,7 @@ CREATE TABLE IF NOT EXISTS tb_workdirect (
                                              workdt_no         VARCHAR(12) NOT NULL,                  -- 작업지시번호(yyyyMMdd+순번4자리)
     workdt_date       DATE,                                  -- 작업등록일
     prod_plan_date    DATE,                                  -- 생산계획일
+    packing_date      DATE,                                  -- 포장일
     material_id       BIGINT NOT NULL,                       -- 품목ID(tb_material_info)
     customer_id       BIGINT,                                -- 거래처ID(tb_customer_info)
     expiration_date   DATE,                                  -- 소비기한

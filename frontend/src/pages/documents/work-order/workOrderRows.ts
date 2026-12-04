@@ -53,6 +53,7 @@ export function toWorkOrderFieldValues(row: WorkOrderRow, unitName: string): Wor
         workdtNo: row.workdtNo,
         itemName: row.itemName,
         productionDate: row.productionDate,
+        packingDate: row.packingDate,
         expiryDate: row.expiryDate,
         quantity: row.quantity === null ? '' : row.quantity.toLocaleString(),
         unit: unitName,

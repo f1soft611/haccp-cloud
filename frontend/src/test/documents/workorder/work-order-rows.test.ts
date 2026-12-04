@@ -6,12 +6,11 @@ import {
     validateWorkOrderForm,
 } from '../../../pages/documents/work-order/workOrderRows';
 
-// 기존 -> itemName 직접 입력 기준 샘플 값 / filterWorkOrderRows 테스트
-// 변경 -> 품목 선택(materialId) 기준, 필터는 서버 조회로 대체되어 테스트 제거
 const validValue = (): WorkOrderFormValue => ({
     materialId: 'm-1',
     itemName: '배추김치',
     productionDate: '2026-10-01',
+    packingDate: '2026-10-02',
     expiryDate: '2026-10-31',
     quantity: 100,
     unit: 'kg',
@@ -109,6 +108,7 @@ describe('toWorkOrderFieldValues', () => {
             workdtNo: '202612040001',
             itemName: '배추김치',
             productionDate: '2026-10-01',
+            packingDate: '2026-10-02',
             expiryDate: '2026-10-31',
             quantity: '500',
             unit: '킬로그램',
