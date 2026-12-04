@@ -558,6 +558,14 @@ export function NotionLikeEditor(props: NotionLikeEditorProps) {
             whiteSpace: 'nowrap',
             verticalAlign: 'middle',
           },
+          // 작업지시 토큰은 좁은 표 칸에 들어가므로 칸 너비 안에서 줄바꿈
+          '& .tiptap .document-field-token--work-order': {
+            whiteSpace: 'normal',
+            wordBreak: 'keep-all',
+            maxWidth: '100%',
+            px: 0.5,
+            mx: 0,
+          },
           '& .tiptap .document-field-token--value': {
             display: 'inline',
             padding: 0,
