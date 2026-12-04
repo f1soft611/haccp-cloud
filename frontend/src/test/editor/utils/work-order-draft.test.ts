@@ -38,7 +38,7 @@ const cell = (...content: JSONContent[]): JSONContent => ({
 const row = (...cells: JSONContent[]): JSONContent => ({ type: 'tableRow', content: cells });
 
 const order = (overrides: Partial<WorkOrderFieldValues>): WorkOrderFieldValues => ({
-    workdtNo: '', itemName: '', productionDate: '', expiryDate: '',
+    workdtNo: '', itemName: '', productionDate: '', packingDate: '', expiryDate: '',
     quantity: '', unit: '', spec: '', remark: '',
     ...overrides,
 });

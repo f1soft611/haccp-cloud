@@ -20,6 +20,7 @@ const {
                 materialId: 'm-1',
                 itemName: '배추김치',
                 productionDate: '2026-10-15',
+                packingDate: '',
                 expiryDate: '2027-10-15',
                 quantity: 500,
                 unit: 'kg',
