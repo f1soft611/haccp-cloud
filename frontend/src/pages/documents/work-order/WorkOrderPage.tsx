@@ -24,6 +24,11 @@ import {
     type WorkOrderRow,
     type WorkOrderSearchValue,
 } from './types';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { COMMON_CODE_GROUP } from '../../../shared/constants/commonCodeGroups';
+import { getCommonCodeName, useCommonCodeOptions } from '../../../shared/hooks/useCommonCodeOptions';
+import { WorkSelectDialog } from './components/WorkSelectDialog';
+import { toWorkOrderFieldValues } from './workOrderRows';
 
 export function WorkOrderPage() {
     const queryClient = useQueryClient();
@@ -37,6 +42,13 @@ export function WorkOrderPage() {
     const [formOpen, setFormOpen] = useState(false);
     const [editingRow, setEditingRow] = useState<WorkOrderRow | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<WorkOrderRow | null>(null);
+
+    // 업무 작성 대상으로 선택한 작업지시 ID (현재 페이지 기준, 조회/페이지 변경 시 비움)
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [workSelectOpen, setWorkSelectOpen] = useState(false);
+    const navigate = useNavigate();
+    const location = useLocation();
+    const unitOptions = useCommonCodeOptions(COMMON_CODE_GROUP.ITEM_UNIT);
 
     const queryKeyBase = ['documents-work-orders', tenantCode || 'self'];
 
@@ -87,6 +99,7 @@ export function WorkOrderPage() {
     const deleteMutation = useMutation({
         mutationFn: deleteWorkOrder,
         onSuccess: () => {
+            setSelectedIds([]);
             setDeleteTarget(null);
             resetPage();
             refreshList();
@@ -98,12 +111,14 @@ export function WorkOrderPage() {
     const saving = createMutation.isPending || updateMutation.isPending;
 
     const handleSearch = () => {
+        setSelectedIds([]);
         resetPage();
         setAppliedSearch(searchValue);
         setSearchSeq((n) => n + 1); // 조회 버튼을 누를 때마다 key 를 바꿔 같은 조건이어도 서버에서 다시 가져온다
     };
 
     const handleReset = () => {
+        setSelectedIds([]);
         resetPage();
         setSearchValue(EMPTY_WORK_ORDER_SEARCH);
         setAppliedSearch(EMPTY_WORK_ORDER_SEARCH);
@@ -133,6 +148,26 @@ export function WorkOrderPage() {
         deleteMutation.mutate({ tenantCode: tenantCode || undefined, id: deleteTarget.id });
     };
 
+    const rows = workOrdersQuery.data?.items ?? [];
+
+    const handleToggle = (id: string) =>
+        setSelectedIds((prev) => (prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]));
+
+    const handleToggleAll = (checked: boolean) => setSelectedIds(checked ? rows.map((row) => row.id) : []);
+
+    // 용도: 고른 업무의 새 작성 화면으로 이동, 선택한 작업지시 값(목록 순서)은 라우터 state 로 넘긴다
+    // ponytail: 라우터 state 라 임시저장 전 새로고침하면 작업지시 값이 사라짐, 필요하면 ID 로 재조회하는 API 추가
+    const handleSelectWork = (workId: string) => {
+        const workOrderRows = rows
+            .filter((row) => selectedIds.includes(row.id))
+            .map((row) => toWorkOrderFieldValues(row, getCommonCodeName(unitOptions, row.unit)));
+        setWorkSelectOpen(false);
+        navigate(
+            `/approvals/draft/${workId}?idType=work&fresh=true&returnTo=${encodeURIComponent(location.pathname)}`,
+            { state: { workOrderRows } },
+        );
+    };
+
     return (
         <Stack spacing={2} data-testid="work-order-page">
             <PageHeader
@@ -151,10 +186,15 @@ export function WorkOrderPage() {
                 onReset={handleReset}
                 onSearch={handleSearch}
                 onCreate={handleOpenCreate}
+                selectedCount={selectedIds.length}
+                onWriteWork={() => setWorkSelectOpen(true)}
             />
 
             <WorkOrderGrid
-                rows={workOrdersQuery.data?.items ?? []}
+                rows={rows}
+                selectedIds={selectedIds}
+                onToggle={handleToggle}
+                onToggleAll={handleToggleAll}
                 onEdit={handleOpenEdit}
                 onDelete={setDeleteTarget}
             />
@@ -163,8 +203,14 @@ export function WorkOrderPage() {
                 pageIndex={pageIndex}
                 pageSize={pageSize}
                 totalCount={workOrdersQuery.data?.totalCount ?? 0}
-                onPageChange={setPageIndex}
-                onPageSizeChange={setPageSize}
+                onPageChange={(next) => {
+                    setSelectedIds([]);
+                    setPageIndex(next);
+                }}
+                onPageSizeChange={(next) => {
+                    setSelectedIds([]);
+                    setPageSize(next);
+                }}
             />
 
             <WorkOrderFormDialog
@@ -178,6 +224,12 @@ export function WorkOrderPage() {
                     handleCloseForm();
                 }}
                 onSubmit={handleSubmit}
+            />
+
+            <WorkSelectDialog
+                open={workSelectOpen}
+                onClose={() => setWorkSelectOpen(false)}
+                onSelect={handleSelectWork}
             />
 
             <ConfirmDialog
