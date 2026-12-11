@@ -25,25 +25,30 @@ export function validateWorkOrderForm(value: WorkOrderFormValue): WorkOrderFormE
     return errors;
 }
 
-// 기존 -> calcDefaultExpiryDate(prodPlanDate): 품목과 상관없이 생산계획일 + 1년
-// 변경 -> 품목 소비기한 기준(DAY/MONTH/YEAR + 숫자)으로 계산, 기준이나 숫자가 없으면 + 1년
+// 품목 소비기한 기준(DAY/MONTH/YEAR + 숫자)으로 계산, 기준이나 숫자가 없으면 + 1년
+// 작업지시 소비기한 자동 계산. minusOneDay 는 업체 공통코드 EXPIRY_CALC_RULE/MINUS_ONE_DAY 사용 여부
+//       (켜면 2026-12-11 + 1년 = 2027-12-10 처럼 계산 결과에서 하루를 뺀다)
 export function calcExpiryDate(
     prodPlanDate: string,
     expiryedStatus: string,
     expiryedCount: number | null,
+    minusOneDay = false,
 ): string {
     if (!prodPlanDate) return '';
     const [year, month, day] = prodPlanDate.split('-').map(Number);
     const count = expiryedCount !== null && expiryedCount > 0 ? expiryedCount : null;
+    let next: Date;
     if (expiryedStatus === 'DAY' && count) {
-        return new Date(Date.UTC(year, month - 1, day + count)).toISOString().slice(0, 10);
+        next = new Date(Date.UTC(year, month - 1, day + count));
+    } else {
+        const addMonths =
+            count && expiryedStatus === 'MONTH' ? count : count && expiryedStatus === 'YEAR' ? count * 12 : 12;
+        const targetMonth = month - 1 + addMonths;
+        next = new Date(Date.UTC(year, targetMonth, day));
+        // 1/31 + 1개월, 2/29 + 1년 처럼 없는 날이라 다음 달로 넘어가면 전달 말일로 맞춘다
+        if (next.getUTCMonth() !== targetMonth % 12) next.setUTCDate(0);
     }
-    const addMonths =
-        count && expiryedStatus === 'MONTH' ? count : count && expiryedStatus === 'YEAR' ? count * 12 : 12;
-    const targetMonth = month - 1 + addMonths;
-    const next = new Date(Date.UTC(year, targetMonth, day));
-    // 1/31 + 1개월, 2/29 + 1년 처럼 없는 날이라 다음 달로 넘어가면 전달 말일로 맞춘다
-    if (next.getUTCMonth() !== targetMonth % 12) next.setUTCDate(0);
+    if (minusOneDay) next.setUTCDate(next.getUTCDate() - 1);
     return next.toISOString().slice(0, 10);
 }
 

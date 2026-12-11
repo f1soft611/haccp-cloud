@@ -89,6 +89,38 @@ describe('calcExpiryDate', () => {
     it('생산계획일이 비면 빈 문자열', () => {
         expect(calcExpiryDate('', 'MONTH', 6)).toBe('');
     });
+
+    it('1일 빼기: YEAR 1 이면 1년 뒤 전날', () => {
+        expect(calcExpiryDate('2026-12-11', 'YEAR', 1, true)).toBe('2027-12-10');
+    });
+
+    it('1일 빼기: MONTH 3 이면 3개월 뒤 전날', () => {
+        expect(calcExpiryDate('2026-12-11', 'MONTH', 3, true)).toBe('2027-03-10');
+    });
+
+    it('1일 빼기: DAY 30 이면 30일 뒤 전날', () => {
+        expect(calcExpiryDate('2026-12-11', 'DAY', 30, true)).toBe('2027-01-09');
+    });
+
+    it('1일 빼기: 기준이 없으면 1년 뒤 전날', () => {
+        expect(calcExpiryDate('2026-12-11', 'NONE', null, true)).toBe('2027-12-10');
+    });
+
+    it('1일 빼기: 말일 보정 뒤에 하루를 뺀다', () => {
+        expect(calcExpiryDate('2026-01-31', 'MONTH', 1, true)).toBe('2026-02-27');
+    });
+
+    it('1일 빼기: 달이 바뀌는 날은 전달 말일', () => {
+        expect(calcExpiryDate('2026-03-01', 'YEAR', 1, true)).toBe('2027-02-28');
+    });
+
+    it('1일 빼기가 꺼져 있으면 기간을 그대로 더한다', () => {
+        expect(calcExpiryDate('2026-12-11', 'YEAR', 1, false)).toBe('2027-12-11');
+    });
+
+    it('1일 빼기여도 생산계획일이 비면 빈 문자열', () => {
+        expect(calcExpiryDate('', 'YEAR', 1, true)).toBe('');
+    });
 });
 
 describe('toWorkOrderFieldValues', () => {

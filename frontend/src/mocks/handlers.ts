@@ -867,6 +867,7 @@ let commonCodeStore: CommonCodeData = {
     { groupCode: 'ITEM_TYPE', groupName: '품목 계정', groupDesc: '품목 계정 구분', parentGroupCode: 'ITEM' },
     { groupCode: 'WORKDAY_TYPE', groupName: '업무일 유형', groupDesc: '업무일 관리 날짜 유형', parentGroupCode: '' },
     { groupCode: 'EXPIRY_STATUS', groupName: '소비기한 기준', groupDesc: '소비기한 계산 단위', parentGroupCode: '' },
+    { groupCode: 'EXPIRY_CALC_RULE', groupName: '소비기한 계산 방식', groupDesc: '작업지시 소비기한 자동 계산 방식', parentGroupCode: '' },
     { groupCode: 'ITEM', groupName: '품목', groupDesc: '품목 관련 코드 묶음', parentGroupCode: '' },
     { groupCode: 'EDITOR_COMBO', groupName: '에디터 콤보박스', groupDesc: '에디터 콤보박스 종류', parentGroupCode: '' },
     { groupCode: 'EDITOR_COMBO_ITEM', groupName: '에디터 콤보 하위목록', groupDesc: '에디터 콤보박스 선택지', parentGroupCode: 'EDITOR_COMBO' },
@@ -913,6 +914,8 @@ let commonCodeStore: CommonCodeData = {
     { groupCode: 'EXPIRY_STATUS', code: 'DAY', codeName: '일', parentCodeName: '', useAt: true, sortOrder: 20, codeDesc: '' },
     { groupCode: 'EXPIRY_STATUS', code: 'MONTH', codeName: '개월', parentCodeName: '', useAt: true, sortOrder: 30, codeDesc: '' },
     { groupCode: 'EXPIRY_STATUS', code: 'YEAR', codeName: '년', parentCodeName: '', useAt: true, sortOrder: 40, codeDesc: '' },
+
+    { groupCode: 'EXPIRY_CALC_RULE', code: 'MINUS_ONE_DAY', codeName: '1일 빼기', parentCodeName: '', useAt: false, sortOrder: 10, codeDesc: '사용 시 생산계획일 + 기간에서 하루를 뺀다 (예: 2026-12-11 + 1년 = 2027-12-10)' },
 
     { groupCode: 'ITEM', code: 'WEIGHT', codeName: '중량형', parentCodeName: '', useAt: true, sortOrder: 10, codeDesc: '' },
     { groupCode: 'ITEM', code: 'COUNT', codeName: '수량형', parentCodeName: '', useAt: true, sortOrder: 20, codeDesc: '' },

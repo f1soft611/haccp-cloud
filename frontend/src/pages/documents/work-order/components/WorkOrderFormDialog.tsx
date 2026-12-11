@@ -52,6 +52,11 @@ export function WorkOrderFormDialog(props: {
     const unitOptions = useCommonCodeOptions(COMMON_CODE_GROUP.ITEM_UNIT);
     const expiryStatusOptions = useCommonCodeOptions(COMMON_CODE_GROUP.EXPIRY_STATUS);
 
+    // 업체 공통코드 EXPIRY_CALC_RULE/MINUS_ONE_DAY 가 사용 중이면 소비기한 자동 계산 시 하루를 뺀다
+    const minusOneDay = useCommonCodeOptions(COMMON_CODE_GROUP.EXPIRY_CALC_RULE).some(
+        (option) => option.code === 'MINUS_ONE_DAY',
+    );
+
     useEffect(() => {
         if (!open) return;
         setValue(initialValue ?? EMPTY_VALUE);
@@ -72,7 +77,7 @@ export function WorkOrderFormDialog(props: {
             expiryedStatus: material.expiryedStatus,
             expiryedCount: material.expiryedCount,
             expiryDate: prev.productionDate
-                ? calcExpiryDate(prev.productionDate, material.expiryedStatus, material.expiryedCount)
+                ? calcExpiryDate(prev.productionDate, material.expiryedStatus, material.expiryedCount, minusOneDay)
                 : prev.expiryDate,
         }));
         setMaterialDialogOpen(false);
@@ -83,14 +88,15 @@ export function WorkOrderFormDialog(props: {
         setValue((prev) => ({
             ...prev,
             productionDate,
-            expiryDate: calcExpiryDate(productionDate, prev.expiryedStatus, prev.expiryedCount),
+            expiryDate: calcExpiryDate(productionDate, prev.expiryedStatus, prev.expiryedCount, minusOneDay),
         }));
 
-    const expiryHelperText = !value.materialId
+    const expiryHelperText = (!value.materialId
         ? '품목의 소비기한 기준으로 자동 설정됩니다.'
         : value.expiryedStatus !== 'NONE' && value.expiryedCount
             ? `품목 소비기한(${value.expiryedCount}${getCommonCodeName(expiryStatusOptions, value.expiryedStatus)}) 기준으로 자동 설정됩니다.`
-            : '품목에 소비기한 기준이 없어 생산계획일 기준 1년으로 설정됩니다.';
+            : '품목에 소비기한 기준이 없어 생산계획일 기준 1년으로 설정됩니다.')
+        + (minusOneDay ? ' (1일 차감)' : '');
 
     const handleSubmit = () => {
         const nextErrors = validateWorkOrderForm(value);
