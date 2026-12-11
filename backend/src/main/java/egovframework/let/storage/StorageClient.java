@@ -73,11 +73,18 @@ public interface StorageClient {
         private final String bucket;
         private final String objectKey;
         private final Duration expiresIn;
+        // null 이면 MinIO 기본 Content-Disposition (오브젝트 키 이름)
+        private final String downloadFileName;
 
         public PresignedDownloadRequest(String bucket, String objectKey, Duration expiresIn) {
+            this(bucket, objectKey, expiresIn, null);
+        }
+
+        public PresignedDownloadRequest(String bucket, String objectKey, Duration expiresIn, String downloadFileName) {
             this.bucket = bucket;
             this.objectKey = objectKey;
             this.expiresIn = expiresIn;
+            this.downloadFileName = downloadFileName;
         }
 
         public String getBucket() {
@@ -90,6 +97,10 @@ public interface StorageClient {
 
         public Duration getExpiresIn() {
             return expiresIn;
+        }
+
+        public String getDownloadFileName() {
+            return downloadFileName;
         }
     }
 

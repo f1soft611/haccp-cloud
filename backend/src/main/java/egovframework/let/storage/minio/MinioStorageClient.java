@@ -51,8 +51,21 @@ public class MinioStorageClient implements StorageClient {
     public PresignedDownloadResult presignDownload(PresignedDownloadRequest request) throws Exception {
         String bucket = resolveBucket(request.getBucket());
         int expiresInSeconds = resolveExpirySeconds(request.getExpiresIn());
-        String url = operations.presign("GET", bucket, request.getObjectKey(), expiresInSeconds, null);
+        String url = hasText(request.getDownloadFileName())
+                ? operations.presignDownloadAs(bucket, request.getObjectKey(), expiresInSeconds,
+                        contentDisposition(request.getDownloadFileName()))
+                : operations.presign("GET", bucket, request.getObjectKey(), expiresInSeconds, null);
         return new PresignedDownloadResult(url, "GET", expiresInSeconds);
+    }
+
+    /** 원본 파일명(한글 포함)으로 내려받게 하는 Content-Disposition 값 (RFC 5987) */
+    static String contentDisposition(String fileName) {
+        try {
+            String encoded = java.net.URLEncoder.encode(fileName.trim(), "UTF-8").replace("+", "%20");
+            return "attachment; filename*=UTF-8''" + encoded;
+        } catch (java.io.UnsupportedEncodingException ex) {
+            throw new IllegalStateException(ex);
+        }
     }
 
     @Override
@@ -114,6 +127,10 @@ public class MinioStorageClient implements StorageClient {
 
         void copyObject(String sourceBucket, String sourceObjectKey, String targetBucket, String targetObjectKey)
                 throws Exception;
+
+        /** GET presign 에 response-content-disposition 을 붙여 발급 */
+        String presignDownloadAs(String bucket, String objectKey, int expiresInSeconds, String contentDisposition)
+                throws Exception;
     }
 
     static class DefaultMinioOperations implements MinioOperations {
@@ -162,6 +179,20 @@ public class MinioStorageClient implements StorageClient {
                     .bucket(targetBucket)
                     .object(targetObjectKey)
                     .source(CopySource.builder().bucket(sourceBucket).object(sourceObjectKey).build())
+                    .build());
+        }
+
+        @Override
+        public String presignDownloadAs(String bucket, String objectKey, int expiresInSeconds, String contentDisposition)
+                throws Exception {
+            Map<String, String> queryParams = new HashMap<String, String>();
+            queryParams.put("response-content-disposition", contentDisposition);
+            return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+                    .method(Method.GET)
+                    .bucket(bucket)
+                    .object(objectKey)
+                    .expiry(expiresInSeconds)
+                    .extraQueryParams(queryParams)
                     .build());
         }
     }

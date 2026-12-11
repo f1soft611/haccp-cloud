@@ -145,6 +145,27 @@ class MinioStorageClientTest {
                 .hasMessageContaining("버킷");
     }
 
+    @Test
+    void presignDownload_withFileName_shouldRequestContentDisposition() throws Exception {
+        StorageProperties properties = createProperties();
+        MinioStorageClient.MinioOperations operations = Mockito.mock(MinioStorageClient.MinioOperations.class);
+        when(operations.presignDownloadAs(eq("bucket"), eq("key"), eq(60),
+                eq("attachment; filename*=UTF-8''%EC%9D%BC%EC%9D%BC%20%EC%A0%90%EA%B2%80%ED%91%9C.hwp")))
+                .thenReturn("http://localhost:9000/bucket/key?response-content-disposition=x");
+
+        StorageClient storageClient = new MinioStorageClient(properties, operations);
+        PresignedDownloadResult result = storageClient.presignDownload(
+                new PresignedDownloadRequest("bucket", "key", Duration.ofSeconds(60), "일일 점검표.hwp"));
+
+        assertThat(result.getUrl()).contains("response-content-disposition");
+    }
+
+    @Test
+    void contentDisposition_shouldEncodeSpaceAsPercent20() {
+        assertThat(MinioStorageClient.contentDisposition("a b+c.pdf"))
+                .isEqualTo("attachment; filename*=UTF-8''a%20b%2Bc.pdf");
+    }
+
     private StorageProperties createProperties() {
         StorageProperties properties = new StorageProperties();
         properties.setProvider("minio");
