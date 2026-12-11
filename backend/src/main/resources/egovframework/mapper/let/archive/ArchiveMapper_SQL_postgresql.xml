@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ArchiveDAO">
+
+    <!-- 업체 코드로 tenant_id 조회 -->
+    <select id="ArchiveDAO.selectTenantIdByCode" parameterType="string" resultType="long">
+        SELECT tenant_id
+        FROM tb_tenant
+        WHERE tenant_code = #{value}
+        LIMIT 1
+    </select>
+
+    <!-- 로그인코드로 login_id 조회 (created_by, 본인 파일 판단용) -->
+    <select id="ArchiveDAO.selectLoginId" parameterType="map" resultType="long">
+        SELECT login_id
+        FROM tb_login_account
+        WHERE tenant_id = #{tenantId}
+          AND login_code = #{loginCode}
+        LIMIT 1
+    </select>
+
+    <!-- 업체의 삭제 안 된 폴더 전체 (프론트에서 트리 조립) -->
+    <select id="ArchiveDAO.selectFolders" parameterType="map" resultType="map">
+        SELECT folder_id        AS "folderId",
+               parent_folder_id AS "parentFolderId",
+               folder_name      AS "folderName",
+               sort_order       AS "sortOrder"
+        FROM tb_archive_folder
+        WHERE tenant_id = #{tenantId}
+          AND deleted_yn = 'N'
+        ORDER BY sort_order, folder_name, folder_id
+    </select>
+
+    <!-- 폴더 안 파일 목록 (folderId null = 최상위), 올린이 이름 포함 -->
+    <select id="ArchiveDAO.selectFiles" parameterType="map" resultType="map">
+        SELECT f.file_id            AS "fileId",
+               f.folder_id          AS "folderId",
+               f.original_file_name AS "fileName",
+               f.file_ext           AS "fileExt",
+               f.file_size          AS "fileSize",
+               f.created_by         AS "createdBy",
+               u.user_nm            AS "createdByName",
+               to_char(f.created_at, 'YYYY-MM-DD HH24:MI') AS "createdAt"
+        FROM tb_archive_file f
+        LEFT JOIN tb_user u ON u.login_id = f.created_by AND u.tenant_id = f.tenant_id
+        WHERE f.tenant_id = #{tenantId}
+          AND f.deleted_yn = 'N'
+          <choose>
+              <when test="folderId != null">AND f.folder_id = #{folderId}</when>
+              <otherwise>AND f.folder_id IS NULL</otherwise>
+          </choose>
+        ORDER BY f.original_file_name, f.file_id
+    </select>
+
+    <!-- 파일 한 건 (다운로드, 삭제 권한 확인용) -->
+    <select id="ArchiveDAO.selectFile" parameterType="map" resultType="map">
+        SELECT file_id            AS "fileId",
+               object_key         AS "objectKey",
+               original_file_name AS "fileName",
+               bucket_name        AS "bucketName",
+               created_by         AS "createdBy"
+        FROM tb_archive_file
+        WHERE tenant_id = #{tenantId}
+          AND file_id = #{fileId}
+          AND deleted_yn = 'N'
+    </select>
+
+    <!-- 이 업체의 삭제 안 된 폴더 수 (존재, 소속 확인) -->
+    <select id="ArchiveDAO.countActiveFolders" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_archive_folder
+        WHERE tenant_id = #{tenantId}
+          AND deleted_yn = 'N'
+          AND folder_id IN
+          <foreach collection="folderIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <!-- 이 업체의 삭제 안 된 파일 수 (존재, 소속 확인) -->
+    <select id="ArchiveDAO.countActiveFiles" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_archive_file
+        WHERE tenant_id = #{tenantId}
+          AND deleted_yn = 'N'
+          AND file_id IN
+          <foreach collection="fileIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <!-- 폴더 삭제 전 하위 폴더, 파일이 남았는지 확인 -->
+    <select id="ArchiveDAO.countFolderChildren" parameterType="map" resultType="int">
+        SELECT (SELECT COUNT(*) FROM tb_archive_folder
+                WHERE tenant_id = #{tenantId} AND parent_folder_id = #{folderId} AND deleted_yn = 'N')
+             + (SELECT COUNT(*) FROM tb_archive_file
+                WHERE tenant_id = #{tenantId} AND folder_id = #{folderId} AND deleted_yn = 'N')
+    </select>
+
+    <!-- 대상 폴더에서 부모 방향으로 올라가며 옮기려는 폴더가 있는지 확인 (자기 자신, 하위로 이동 차단) -->
+    <select id="ArchiveDAO.countMovingFoldersInAncestors" parameterType="map" resultType="int">
+        WITH RECURSIVE ancestors AS (
+            SELECT folder_id, parent_folder_id
+            FROM tb_archive_folder
+            WHERE tenant_id = #{tenantId} AND folder_id = #{targetFolderId}
+            UNION ALL
+            SELECT f.folder_id, f.parent_folder_id
+            FROM tb_archive_folder f
+            JOIN ancestors a ON f.folder_id = a.parent_folder_id
+            WHERE f.tenant_id = #{tenantId}
+        )
+        SELECT COUNT(*)
+        FROM ancestors
+        WHERE folder_id IN
+        <foreach collection="folderIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <!-- 폴더 생성 -->
+    <insert id="ArchiveDAO.insertFolder" parameterType="map" useGeneratedKeys="true" keyProperty="folderId" keyColumn="folder_id">
+        INSERT INTO tb_archive_folder (tenant_id, parent_folder_id, folder_name, created_by, updated_by)
+        VALUES (#{tenantId}, #{parentFolderId}, #{folderName}, #{loginId}, #{loginId})
+    </insert>
+
+    <!-- 폴더 이름 변경 -->
+    <update id="ArchiveDAO.updateFolderName" parameterType="map">
+        UPDATE tb_archive_folder
+        SET folder_name = #{folderName}, updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
+        WHERE tenant_id = #{tenantId} AND folder_id = #{folderId} AND deleted_yn = 'N'
+    </update>
+
+    <!-- 폴더 삭제 (논리 삭제) -->
+    <update id="ArchiveDAO.softDeleteFolder" parameterType="map">
+        UPDATE tb_archive_folder
+        SET deleted_yn = 'Y', updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
+        WHERE tenant_id = #{tenantId} AND folder_id = #{folderId} AND deleted_yn = 'N'
+    </update>
+
+    <!-- 폴더 이동 (부모만 바꿈) -->
+    <update id="ArchiveDAO.moveFolders" parameterType="map">
+        UPDATE tb_archive_folder
+        SET parent_folder_id = #{targetFolderId}, updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
+        WHERE tenant_id = #{tenantId}
+          AND deleted_yn = 'N'
+          AND folder_id IN
+          <foreach collection="folderIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <!-- 업로드 완료 파일 등록 -->
+    <insert id="ArchiveDAO.insertFile" parameterType="map" useGeneratedKeys="true" keyProperty="fileId" keyColumn="file_id">
+        INSERT INTO tb_archive_file (
+            tenant_id, folder_id, object_key, original_file_name, file_ext,
+            content_type, file_size, bucket_name, created_by, updated_by
+        ) VALUES (
+            #{tenantId}, #{folderId}, #{objectKey}, #{originalFileName}, #{fileExt},
+            #{contentType}, #{fileSize}, #{bucketName}, #{loginId}, #{loginId}
+        )
+    </insert>
+
+    <!-- 파일 삭제 (논리 삭제, MinIO 객체는 남김) -->
+    <update id="ArchiveDAO.softDeleteFile" parameterType="map">
+        UPDATE tb_archive_file
+        SET deleted_yn = 'Y', updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
+        WHERE tenant_id = #{tenantId} AND file_id = #{fileId} AND deleted_yn = 'N'
+    </update>
+
+    <!-- 파일 이동 (폴더만 바꿈) -->
+    <update id="ArchiveDAO.moveFiles" parameterType="map">
+        UPDATE tb_archive_file
+        SET folder_id = #{targetFolderId}, updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
+        WHERE tenant_id = #{tenantId}
+          AND deleted_yn = 'N'
+          AND file_id IN
+          <foreach collection="fileIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

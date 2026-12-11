@@ -37,6 +37,7 @@ import {
     loadWorkCalendarPage,
     loadWorkOrderPage,
     loadCommonCodePage,
+    loadArchivePage,
 } from './routePrefetch';
 
 const LoginPage = lazy(() =>
@@ -193,6 +194,11 @@ const CommonCodePage = lazy(() =>
 const WorkdayPage = lazy(() =>
     loadWorkdayPage().then((module) => ({
         default: module.WorkdayPage,
+    })),
+);
+const ArchivePage = lazy(() =>
+    loadArchivePage().then((module) => ({
+        default: module.ArchivePage,
     })),
 );
 
@@ -352,6 +358,14 @@ export function AppRoutes() {
                 element={
                     <ProtectedRoute enforceMenuAccess>
                         <WorkdayPage />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/archive"
+                element={
+                    <ProtectedRoute enforceMenuAccess>
+                        <ArchivePage />
                     </ProtectedRoute>
                 }
             />

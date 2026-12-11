@@ -66,6 +66,8 @@ export const loadCommonCodePage = () =>
     import('../../pages/basicinfo/common-code/CommonCodePage');
 export const loadWorkdayPage = () =>
     import('../../pages/basicinfo/workday/WorkdayPage');
+export const loadArchivePage = () =>
+    import('../../pages/archive/ArchivePage');
 
 const prefetchedRouteKeys = new Set<string>();
 const inflightRoutePrefetches = new Map<string, Promise<void>>();
@@ -229,6 +231,11 @@ const routeLoaders: RouteLoader[] = [
     key: 'basicinfo-workday',
     matches: (path) => path === '/basicinfo/workday',
     load: loadWorkdayPage,
+  },
+  {
+    key: 'archive',
+    matches: (path) => path === '/archive',
+    load: loadArchivePage,
   },
   {
     key: 'account-my-page',
