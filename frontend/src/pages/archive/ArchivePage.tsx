@@ -146,19 +146,19 @@ export function ArchivePage() {
           </Breadcrumbs>
 
           <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-            <Button size="small" variant="outlined" onClick={() => setDialog('create')}>
+            <Button variant="outlined" onClick={() => setDialog('create')}>
               새 폴더
             </Button>
-            <Button size="small" variant="outlined" disabled={currentId === null} onClick={() => setDialog('rename')}>
+            <Button variant="outlined" disabled={currentId === null} onClick={() => setDialog('rename')}>
               이름 변경
             </Button>
-            <Button size="small" variant="contained" disabled={busy} onClick={() => fileInputRef.current?.click()}>
+            <Button variant="contained" disabled={busy} onClick={() => fileInputRef.current?.click()}>
               업로드
             </Button>
-            <Button size="small" variant="outlined" disabled={selectedCount === 0} onClick={() => setDialog('move')}>
+            <Button variant="outlined" disabled={selectedCount === 0} onClick={() => setDialog('move')}>
               이동
             </Button>
-            <Button size="small" variant="outlined" color="error" disabled={!canDelete} onClick={() => setDialog('delete')}>
+            <Button variant="outlined" color="error" disabled={!canDelete} onClick={() => setDialog('delete')}>
               삭제
             </Button>
             <input
