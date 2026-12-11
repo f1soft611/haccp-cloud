@@ -114,7 +114,7 @@
     <!-- 폴더 생성 -->
     <insert id="ArchiveDAO.insertFolder" parameterType="map" useGeneratedKeys="true" keyProperty="folderId" keyColumn="folder_id">
         INSERT INTO tb_archive_folder (tenant_id, parent_folder_id, folder_name, created_by, updated_by)
-        VALUES (#{tenantId}, #{parentFolderId}, #{folderName}, #{loginId}, #{loginId})
+        VALUES (#{tenantId}, #{parentFolderId, jdbcType=BIGINT}, #{folderName}, #{loginId}, #{loginId})
     </insert>
 
     <!-- 폴더 이름 변경 -->
@@ -134,7 +134,7 @@
     <!-- 폴더 이동 (부모만 바꿈) -->
     <update id="ArchiveDAO.moveFolders" parameterType="map">
         UPDATE tb_archive_folder
-        SET parent_folder_id = #{targetFolderId}, updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
+        SET parent_folder_id = #{targetFolderId, jdbcType=BIGINT}, updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
         WHERE tenant_id = #{tenantId}
           AND deleted_yn = 'N'
           AND folder_id IN
@@ -147,7 +147,7 @@
             tenant_id, folder_id, object_key, original_file_name, file_ext,
             content_type, file_size, bucket_name, created_by, updated_by
         ) VALUES (
-            #{tenantId}, #{folderId}, #{objectKey}, #{originalFileName}, #{fileExt},
+            #{tenantId}, #{folderId, jdbcType=BIGINT}, #{objectKey}, #{originalFileName}, #{fileExt},
             #{contentType}, #{fileSize}, #{bucketName}, #{loginId}, #{loginId}
         )
     </insert>
@@ -162,7 +162,7 @@
     <!-- 파일 이동 (폴더만 바꿈) -->
     <update id="ArchiveDAO.moveFiles" parameterType="map">
         UPDATE tb_archive_file
-        SET folder_id = #{targetFolderId}, updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
+        SET folder_id = #{targetFolderId, jdbcType=BIGINT}, updated_by = #{loginId}, updated_at = CURRENT_TIMESTAMP
         WHERE tenant_id = #{tenantId}
           AND deleted_yn = 'N'
           AND file_id IN
