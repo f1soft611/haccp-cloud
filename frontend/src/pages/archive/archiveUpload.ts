@@ -2,7 +2,7 @@ import {
   completeArchiveUpload,
   presignArchiveUpload,
   type ArchiveUploadItem,
-} from '../../services/archive/archiveService';
+} from '../../services/archive/archiveService.ts';
 
 // presign → MinIO 직접 PUT → complete 순서로 자료실에 파일을 올린다
 export async function uploadArchiveFiles(folderId: number | null, files: File[]): Promise<void> {
