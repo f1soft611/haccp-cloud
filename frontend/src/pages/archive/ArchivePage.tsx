@@ -22,7 +22,6 @@ import {
   createArchiveFolder,
   deleteArchiveFile,
   deleteArchiveFolder,
-  getArchiveDownloadUrl,
   listArchiveFiles,
   listArchiveFolders,
   moveArchiveItems,
@@ -32,6 +31,7 @@ import { ConfirmDialog } from '../../shared/components/feedback/ConfirmDialog';
 import { useAuthStore } from '../../shared/store/authStore';
 import { buildBreadcrumb, buildFolderTree, childFolders, collectDescendantIds } from './archiveTree';
 import { uploadArchiveFiles } from './archiveUpload';
+import { downloadArchiveFiles, toggleAllFiles } from './archiveDownload';
 import { ArchiveMoveDialog } from './components/ArchiveMoveDialog';
 import { FolderNameDialog } from './components/FolderNameDialog';
 import { FolderTree } from './components/FolderTree';
@@ -106,11 +106,16 @@ export function ArchivePage() {
     }
   };
 
-  const download = async (fileId: number) => {
+  // 다운로드 버튼과 행 더블클릭이 같이 쓴다. 받는 동안 버튼을 막고, 체크와 목록은 그대로 둔다
+  const download = async (fileIds: number[]) => {
+    setBusy(true);
+    setError('');
     try {
-      window.open(await getArchiveDownloadUrl(fileId), '_blank', 'noopener,noreferrer');
+      await downloadArchiveFiles(fileIds);
     } catch (caught) {
       setError(extractApiErrorMessage(caught, '다운로드에 실패했습니다.'));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -155,6 +160,13 @@ export function ArchivePage() {
             <Button variant="contained" disabled={busy} onClick={() => fileInputRef.current?.click()}>
               업로드
             </Button>
+            <Button
+              variant="outlined"
+              disabled={busy || selectedFiles.length === 0}
+              onClick={() => void download(selectedFiles.map((file) => file.fileId))}
+            >
+              다운로드
+            </Button>
             <Button variant="outlined" disabled={selectedCount === 0} onClick={() => setDialog('move')}>
               이동
             </Button>
@@ -179,7 +191,16 @@ export function ArchivePage() {
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell padding="checkbox" />
+                <TableCell padding="checkbox">
+                  <Checkbox
+                    size="small"
+                    disabled={files.length === 0}
+                    checked={files.length > 0 && selectedFiles.length === files.length}
+                    indeterminate={selectedFiles.length > 0 && selectedFiles.length < files.length}
+                    onChange={() => setCheckedFiles((set) => toggleAllFiles(set, files.map((file) => file.fileId)))}
+                    slotProps={{ input: { 'aria-label': '파일 전체 선택' } }}
+                  />
+                </TableCell>
                 <TableCell>이름</TableCell>
                 <TableCell align="right">크기</TableCell>
                 <TableCell>올린 날짜</TableCell>
@@ -208,7 +229,7 @@ export function ArchivePage() {
                 </TableRow>
               ))}
               {files.map((file) => (
-                <TableRow key={`file-${file.fileId}`} hover onDoubleClick={() => void download(file.fileId)}>
+                <TableRow key={`file-${file.fileId}`} hover onDoubleClick={() => void download([file.fileId])}>
                   <TableCell padding="checkbox">
                     <Checkbox
                       size="small"
