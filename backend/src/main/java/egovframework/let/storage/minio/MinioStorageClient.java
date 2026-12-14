@@ -44,7 +44,7 @@ public class MinioStorageClient implements StorageClient {
         String bucket = resolveBucket(request.getBucket());
         int expiresInSeconds = resolveExpirySeconds(request.getExpiresIn());
         String url = operations.presign("PUT", bucket, request.getObjectKey(), expiresInSeconds, request.getContentType());
-        return new PresignedUploadResult(url, "PUT", expiresInSeconds);
+        return new PresignedUploadResult(toPublicUrl(url), "PUT", expiresInSeconds);
     }
 
     @Override
@@ -55,7 +55,28 @@ public class MinioStorageClient implements StorageClient {
                 ? operations.presignDownloadAs(bucket, request.getObjectKey(), expiresInSeconds,
                         contentDisposition(request.getDownloadFileName()))
                 : operations.presign("GET", bucket, request.getObjectKey(), expiresInSeconds, null);
-        return new PresignedDownloadResult(url, "GET", expiresInSeconds);
+        return new PresignedDownloadResult(toPublicUrl(url), "GET", expiresInSeconds);
+    }
+
+    /**
+     * 서명은 내부 endpoint 기준 그대로 두고, URL 앞부분만 publicEndpoint 로 바꾼다.
+     * 프록시가 원래 host, 경로로 전달하므로 서명은 유효하다 (HTTPS 페이지의 Mixed Content 차단 회피용)
+     */
+    String toPublicUrl(String url) {
+        String internal = trimTrailingSlash(properties.getEndpoint());
+        String external = trimTrailingSlash(properties.getPublicEndpoint());
+        if (!hasText(external) || !hasText(internal) || external.equals(internal) || !url.startsWith(internal + "/")) {
+            return url;
+        }
+        return external + url.substring(internal.length());
+    }
+
+    private static String trimTrailingSlash(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
     }
 
     /** 원본 파일명(한글 포함)으로 내려받게 하는 Content-Disposition 값 (RFC 5987) */

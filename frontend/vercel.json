@@ -9,6 +9,10 @@
       "destination": "http://218.155.74.34/haccp-cloud/api/:path*"
     },
     {
+      "source": "/minio/:path*",
+      "destination": "http://218.155.74.34:9000/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

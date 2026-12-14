@@ -55,6 +55,21 @@ class MinioStorageClientTest {
     }
 
     @Test
+    void presign_shouldSwapEndpointToPublicEndpoint() throws Exception {
+        StorageProperties properties = createProperties();
+        properties.setPublicEndpoint("https://app.example.com/minio/");
+        MinioStorageClient.MinioOperations operations = Mockito.mock(MinioStorageClient.MinioOperations.class);
+        when(operations.presign(eq("PUT"), eq("bucket"), eq("key.pdf"), eq(600), eq("application/pdf")))
+                .thenReturn("http://localhost:9000/bucket/key.pdf?X-Amz-Signature=abc");
+
+        StorageClient storageClient = new MinioStorageClient(properties, operations);
+        PresignedUploadResult result = storageClient.presignUpload(
+                new PresignedUploadRequest("bucket", "key.pdf", "application/pdf", Duration.ofMinutes(10)));
+
+        assertThat(result.getUrl()).isEqualTo("https://app.example.com/minio/bucket/key.pdf?X-Amz-Signature=abc");
+    }
+
+    @Test
     void statObject_shouldReturnMetadata() throws Exception {
         StorageProperties properties = createProperties();
         MinioStorageClient.MinioOperations operations = Mockito.mock(MinioStorageClient.MinioOperations.class);
