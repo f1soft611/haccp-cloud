@@ -1,6 +1,9 @@
 package egovframework.let.platform_admin.tenants.context;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -30,6 +33,12 @@ import lombok.extern.slf4j.Slf4j;
 public class TenantContextFilter extends OncePerRequestFilter {
 
     private static final String PLATFORM_TENANTS_API_PREFIX = "/api/v1/platform-admin/tenants/";
+
+    // 용도: 정적 파일 요청(/bootstrap.js 등)을 테넌트 도메인으로 오인하지 않게 걸러낸다
+    private static final Set<String> STATIC_FILE_EXTENSIONS = new HashSet<>(Arrays.asList(
+            "js", "mjs", "css", "map", "html", "htm", "json", "txt", "xml",
+            "ico", "png", "jpg", "jpeg", "gif", "svg", "webp",
+            "woff", "woff2", "ttf", "eot"));
 
     @Autowired
     private PlatformTenantService tenantService;
@@ -156,6 +165,7 @@ public class TenantContextFilter extends OncePerRequestFilter {
      * /f1soft.co.kr/login → f1soft.co.kr
      * /another.co.kr/api/users → another.co.kr
      * /admin/users → null (도메인 형식 아님)
+     * /bootstrap.js → null (정적 파일 확장자)
      *
      * @param requestUri 요청 URI
      * @return 추출된 도메인 (없으면 null)
@@ -172,7 +182,12 @@ public class TenantContextFilter extends OncePerRequestFilter {
             String potentialDomain = parts[1];
 
             // 도메인은 '.'를 포함해야 함 (예: f1soft.co.kr, another.com)
-            if (potentialDomain.contains(".") && !potentialDomain.isEmpty()) {
+            if (potentialDomain.contains(".")) {
+                String ext = potentialDomain.substring(potentialDomain.lastIndexOf('.') + 1).toLowerCase();
+                if (STATIC_FILE_EXTENSIONS.contains(ext)) {
+                    log.debug("정적 파일 경로는 도메인 추출 제외: {}", potentialDomain);
+                    return null;
+                }
                 log.debug("도메인 추출 성공: {}", potentialDomain);
                 return potentialDomain;
             }

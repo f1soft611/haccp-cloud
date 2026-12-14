@@ -17,6 +17,10 @@ public class StorageProperties implements InitializingBean {
         @Value("${storage.endpoint:http://218.155.74.34:9000}")
     private String endpoint;
 
+    /** 브라우저에 내려주는 presigned URL 의 앞부분(HTTPS 프록시 경로 등). 비우면 endpoint 그대로 */
+    @Value("${storage.publicEndpoint:}")
+    private String publicEndpoint;
+
     @Value("${storage.accessKey:}")
     private String accessKey;
 
@@ -51,6 +55,14 @@ public class StorageProperties implements InitializingBean {
 
     public void setEndpoint(String endpoint) {
         this.endpoint = endpoint;
+    }
+
+    public String getPublicEndpoint() {
+        return publicEndpoint;
+    }
+
+    public void setPublicEndpoint(String publicEndpoint) {
+        this.publicEndpoint = publicEndpoint;
     }
 
     public String getAccessKey() {
