@@ -86,7 +86,7 @@ Production secrets (DB credentials, JWT secret, crypto keys) are never committed
 
 ### Issue tracker
 
-GitHub Issues (`f1soft611/haccp-cloud`). See `docs/agents/issue-tracker.md`.
+사내 GitLab Issues (`192.168.80.27:2080/cloud/haccp-cloud`). GitHub `f1soft611/haccp-cloud` 는 Vercel 배포용 읽기 전용 미러이므로 직접 push, PR, 이슈 생성 금지. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
