@@ -1,5 +1,6 @@
+import dayjs from 'dayjs';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button, Chip, IconButton, Stack, Typography } from '@mui/material';
+import { Button, Chip, IconButton, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import type { ToolbarProps } from 'react-big-calendar';
 import { useWorkCycleOptions } from '../../../../shared/hooks/useWorkCycleOptions';
 import type { WorkCalendarEvent } from '../hooks/useWorkCalendarData';
@@ -15,9 +16,22 @@ export type WorkCalendarLegendFilter = {
     onSelect: (key: 'cycle' | 'status', value: string) => void;
 };
 
+// 툴바 제목: 월 보기 "2026년 12월", 주 보기 "2026년 12월 20일 ~ 26일" (달이 바뀌면 "~ 1월 2일")
+function toolbarTitle(date: Date, view: string) {
+    if (view !== 'week') {
+        return `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+    }
+    const start = dayjs(date).startOf('week');
+    const end = dayjs(date).endOf('week');
+    const endMonth = end.month() !== start.month() ? `${end.month() + 1}월 ` : '';
+    return `${start.year()}년 ${start.month() + 1}월 ${start.date()}일 ~ ${endMonth}${end.date()}일`;
+}
+
 export function WorkCalendarToolbar({
                                         date,
                                         onNavigate,
+                                        view,
+                                        onView,
                                         legendFilter,
                                     }: ToolbarProps<WorkCalendarEvent> & { legendFilter?: WorkCalendarLegendFilter }) {
 
@@ -33,8 +47,20 @@ export function WorkCalendarToolbar({
                 spacing={1}
                 sx={{ position: 'relative' }}
             >
+                {/* 왼쪽 위: 월/주 보기 전환 ("오늘" 버튼과 대칭) */}
+                <ToggleButtonGroup
+                    size="small"
+                    exclusive
+                    value={view}
+                    onChange={(_, next) => next && onView(next)}
+                    // 패딩을 "오늘" 버튼(outlined small: 3px 9px)과 같게 해서 높이를 맞춤
+                    sx={{ position: 'absolute', left: 0, top: 0, '& .MuiToggleButton-root': { py: '3px', px: '9px' } }}
+                >
+                    <ToggleButton value="month">월</ToggleButton>
+                    <ToggleButton value="week">주</ToggleButton>
+                </ToggleButtonGroup>
                 <IconButton
-                    aria-label="이전 달"
+                    aria-label={view === 'week' ? '이전 주' : '이전 달'}
                     size="small"
                     onClick={() => onNavigate('PREV')}
                 >
@@ -42,10 +68,10 @@ export function WorkCalendarToolbar({
                     <ChevronLeft />
                 </IconButton>
                 <Typography variant="h6" fontWeight={800}>
-                    {date.getFullYear()}년 {date.getMonth() + 1}월
+                    {toolbarTitle(date, view)}
                 </Typography>
                 <IconButton
-                    aria-label="다음 달"
+                    aria-label={view === 'week' ? '다음 주' : '다음 달'}
                     size="small"
                     onClick={() => onNavigate('NEXT')}
                 >

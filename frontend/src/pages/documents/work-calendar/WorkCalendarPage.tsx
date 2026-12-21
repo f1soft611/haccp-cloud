@@ -6,7 +6,7 @@ import { WorkCalendarView } from './components/WorkCalendarView';
 import { useWorkCalendarData } from './hooks/useWorkCalendarData';
 
 export function WorkCalendarPage() {
-    const { viewDate, setViewDate, events, workdays, isError, error } =
+    const { viewDate, setViewDate, view, setView, events, workdays, isError, error } =
         useWorkCalendarData();
 
     return (
@@ -35,6 +35,8 @@ export function WorkCalendarPage() {
                     events={events}
                     viewDate={viewDate}
                     onNavigate={setViewDate}
+                    view={view}
+                    onView={setView}
                     workdays={workdays}
                 />
             </Paper>

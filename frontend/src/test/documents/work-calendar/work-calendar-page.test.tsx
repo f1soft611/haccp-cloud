@@ -30,6 +30,14 @@ vi.mock('../../../services/documents/haccpBaseWorkService', () => ({
     listHaccpWorkTodoCycles: vi.fn(),
 }));
 
+// 주 보기 제목 기대값: 2026년 12월 20일 ~ 26일 / 2026년 12월 27일 ~ 1월 2일
+function weekLabel(base: Date) {
+    const start = new Date(base.getFullYear(), base.getMonth(), base.getDate() - base.getDay());
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    const endMonth = end.getMonth() !== start.getMonth() ? `${end.getMonth() + 1}월 ` : '';
+    return `${start.getFullYear()}년 ${start.getMonth() + 1}월 ${start.getDate()}일 ~ ${endMonth}${end.getDate()}일`;
+}
+
 describe('WorkCalendarPage', () => {
     beforeEach(() => {
         navigateMock.mockReset();
@@ -209,6 +217,39 @@ describe('WorkCalendarPage', () => {
                 `${next.getFullYear()}년 ${next.getMonth() + 1}월`,
             ),
         ).toBeInTheDocument();
+    });
+
+    it('switches to the week view and shows the week range title', async () => {
+        render(
+            <AppProviders>
+                <WorkCalendarPage />
+            </AppProviders>,
+        );
+
+        const now = new Date();
+        await screen.findByText(`${now.getFullYear()}년 ${now.getMonth() + 1}월`);
+
+        fireEvent.click(screen.getByRole('button', { name: '주' }));
+
+        expect(await screen.findByText(weekLabel(now))).toBeInTheDocument();
+        expect(screen.getByLabelText('다음 주')).toBeInTheDocument();
+    });
+
+    it('moves 7 days forward when clicking the next-week button', async () => {
+        render(
+            <AppProviders>
+                <WorkCalendarPage />
+            </AppProviders>,
+        );
+
+        const now = new Date();
+        fireEvent.click(await screen.findByRole('button', { name: '주' }));
+        await screen.findByText(weekLabel(now));
+
+        fireEvent.click(screen.getByLabelText('다음 주'));
+
+        const nextWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+        expect(await screen.findByText(weekLabel(nextWeek))).toBeInTheDocument();
     });
 
     it('colors the event pill by the todo cycle', async () => {

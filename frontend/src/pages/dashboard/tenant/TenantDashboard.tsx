@@ -138,6 +138,8 @@ export function TenantDashboard() {
                                 events={filteredEvents}
                                 viewDate={calendar.viewDate}
                                 onNavigate={calendar.setViewDate}
+                                view={calendar.view}
+                                onView={calendar.setView}
                                 workdays={calendar.workdays}
                                 legendFilter={{
                                     cycle: legendFilter.cycle,
