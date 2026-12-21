@@ -8,9 +8,7 @@ import {
     ListItemButton,
     ListItemText,
     Typography,
-    useMediaQuery,
 } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { Link as RouterLink, NavLink, useLocation } from 'react-router-dom';
 import type { UserRole } from '../../store/authStore';
@@ -92,6 +90,10 @@ function isPathActive(pathname: string, path: string): boolean {
 type SideNavProps = {
     menuGroups: MenuGroup[];
     role: UserRole;
+    // 데스크톱(md 이상) 여부. AppLayout 에서 판별해 넘긴다.
+    isDesktop: boolean;
+    // 데스크톱에서 메뉴를 보일지 여부. 모바일에서는 쓰지 않는다.
+    desktopOpen: boolean;
     mobileOpen: boolean;
     onMobileClose: () => void;
 };
@@ -100,16 +102,12 @@ type SideNavProps = {
 export function SideNav({
                             menuGroups,
                             role,
+                            isDesktop,
+                            desktopOpen,
                             mobileOpen,
                             onMobileClose,
                         }: SideNavProps) {
-    const theme = useTheme();
     const scope = useSharedScope();
-    // jsdom 처럼 matchMedia 가 없는 환경에서는 데스크톱(permanent)으로 렌더링한다.
-    const isDesktop = useMediaQuery(theme.breakpoints.up('md'), {
-        noSsr: true,
-        defaultMatches: true,
-    });
     const location = useLocation();
     const tenantBrand = loadTenantBrand();
 
@@ -272,6 +270,11 @@ export function SideNav({
             </List>
         </Box>
     );
+
+    // 데스크톱에서 메뉴를 숨긴 상태면 메뉴 영역을 통째로 빼서 본문이 전체 폭을 쓰게 한다.
+    if (isDesktop && !desktopOpen) {
+        return null;
+    }
 
     return (
         <Drawer

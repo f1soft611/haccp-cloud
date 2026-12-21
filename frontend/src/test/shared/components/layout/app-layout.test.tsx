@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@mui/material';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -37,6 +37,7 @@ const renderLayout = (path: string) =>
 
 describe('AppLayout breadcrumb group label', () => {
   beforeEach(() => {
+    window.localStorage.clear();
     mockListAccessibleMenuPaths.mockResolvedValue(['/single', '/group/item']);
     mockListAccessibleMenus.mockResolvedValue([
       {
@@ -94,5 +95,31 @@ describe('AppLayout breadcrumb group label', () => {
 
     expect(header.getByText('/')).toBeInTheDocument();
     expect(header.getByText('그룹 메뉴')).toBeInTheDocument();
+  });
+
+  it('hides and shows the side nav with the top bar menu button', async () => {
+    renderLayout('/single');
+
+    await screen.findByRole('link', { name: '단일 메뉴' });
+    fireEvent.click(screen.getByRole('button', { name: '메뉴 숨기기' }));
+
+    expect(screen.queryByTestId('side-nav')).not.toBeInTheDocument();
+    expect(window.localStorage.getItem('haccp.side-nav-open')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: '메뉴 보이기' }));
+
+    expect(screen.getByTestId('side-nav')).toBeInTheDocument();
+    expect(window.localStorage.getItem('haccp.side-nav-open')).toBe('true');
+  });
+
+  it('starts with the side nav hidden when the stored state is hidden', async () => {
+    window.localStorage.setItem('haccp.side-nav-open', 'false');
+
+    renderLayout('/single');
+
+    expect(
+      await screen.findByRole('button', { name: '메뉴 보이기' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('side-nav')).not.toBeInTheDocument();
   });
 });

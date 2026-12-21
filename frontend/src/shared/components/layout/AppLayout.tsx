@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, useMediaQuery } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { useQuery } from '@tanstack/react-query';
 import { Outlet, useLocation } from 'react-router-dom';
 import { TopGovBar } from './TopGovBar';
@@ -22,6 +23,26 @@ import {
 } from './userMenuMetadataContext';
 import { scheduleRoutePrefetch } from '../../../app/router/routePrefetch';
 import styles from '../sharedComponents.module.css';
+
+const SIDE_NAV_OPEN_STORAGE_KEY = 'haccp.side-nav-open';
+
+// 데스크톱 왼쪽 메뉴의 숨김/보임 상태를 브라우저에서 읽는다. 값이 없거나 읽기 실패하면 보임.
+function loadDesktopNavOpen(): boolean {
+  try {
+    return window.localStorage.getItem(SIDE_NAV_OPEN_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+// 데스크톱 왼쪽 메뉴의 숨김/보임 상태를 브라우저에 저장한다.
+function storeDesktopNavOpen(open: boolean) {
+  try {
+    window.localStorage.setItem(SIDE_NAV_OPEN_STORAGE_KEY, String(open));
+  } catch {
+    // 저장에 실패해도 화면 토글은 그대로 동작한다.
+  }
+}
 
 // 왼쪽 메뉴바, 상단바, 본문을 묶는 로그인 후 공통 레이아웃.
 export function AppLayout() {
@@ -54,6 +75,26 @@ export function AppLayout() {
   });
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const theme = useTheme();
+  // jsdom 처럼 matchMedia 가 없는 환경에서는 데스크톱으로 판별한다.
+  const isDesktop = useMediaQuery(theme.breakpoints.up('md'), {
+    noSsr: true,
+    defaultMatches: true,
+  });
+  const [desktopNavOpen, setDesktopNavOpen] = useState(loadDesktopNavOpen);
+
+  // 햄버거 버튼: 데스크톱은 메뉴 숨김/보임 토글, 모바일은 메뉴 열기.
+  const handleToggleNav = () => {
+    if (!isDesktop) {
+      setMobileNavOpen(true);
+      return;
+    }
+
+    const next = !desktopNavOpen;
+    setDesktopNavOpen(next);
+    storeDesktopNavOpen(next);
+  };
   const role = useAuthStore((state) => state.role);
   const hasAccessibleMenuMetaApi = typeof listAccessibleMenusFn === 'function';
 
@@ -178,11 +219,16 @@ export function AppLayout() {
           <Box
               className={`${styles.scope} ${styles.appLayout}`}
           >
-            <TopGovBar onToggleNav={() => setMobileNavOpen(true)} />
+            <TopGovBar
+                onToggleNav={handleToggleNav}
+                navOpen={isDesktop ? desktopNavOpen : undefined}
+            />
             <Box className={styles.appLayoutBody}>
               <SideNav
                   menuGroups={menuGroups}
                   role={role}
+                  isDesktop={isDesktop}
+                  desktopOpen={desktopNavOpen}
                   mobileOpen={mobileNavOpen}
                   onMobileClose={() => setMobileNavOpen(false)}
               />
