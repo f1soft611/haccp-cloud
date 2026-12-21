@@ -34,7 +34,7 @@ const menuGroups: MenuGroup[] = [
     },
 ];
 
-const renderSideNav = (path: string) =>
+const renderSideNav = (path: string, desktopOpen = true) =>
     render(
         <MemoryRouter initialEntries={[path]}>
             <Routes>
@@ -45,6 +45,8 @@ const renderSideNav = (path: string) =>
                         <SideNav
                             menuGroups={menuGroups}
                             role="TENANT_ADMIN"
+                            isDesktop
+                            desktopOpen={desktopOpen}
                             mobileOpen={false}
                             onMobileClose={vi.fn()}
                         />
@@ -136,5 +138,11 @@ describe('SideNav', () => {
         expect(
             screen.queryByRole('link', { name: '사용자관리' }),
         ).not.toBeInTheDocument();
+    });
+
+    it('renders nothing on desktop when the menu is hidden', () => {
+        renderSideNav('/documents', false);
+
+        expect(screen.queryByTestId('side-nav')).not.toBeInTheDocument();
     });
 });

@@ -241,6 +241,11 @@
   border-top: 3px solid #404244;
 }
 
+/* 미작성 문서가 1건 이상인 기안 카드의 위 띠를 빨강으로 강조 */
+.scope .workCardUnwritten {
+  border-top-color: #d32f2f;
+}
+
 .scope .workCardFull {
   height: 100%;
   display: flex;

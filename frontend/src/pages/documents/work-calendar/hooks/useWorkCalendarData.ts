@@ -29,6 +29,9 @@ export type WorkCalendarEvent = {
     expiration?: HaccpWorkExpiration;   // 만료일 이벤트면 만료 문서 정보 (클릭 시 대상 미리 선택 경로)
 };
 
+// 업무 캘린더 보기 모드 (월단위 / 주단위)
+export type WorkCalendarViewMode = 'month' | 'week';
+
 const EMPTY_WORKDAYS = new Map<string, WorkdayItem>();
 
 export function useCalendarMonthEvents(monthDate: Date) {
@@ -152,12 +155,16 @@ export function useWorkCalendarData() {
     );
     const viewDate = useMemo(() => new Date(viewDateText), [viewDateText]);
     const setViewDate = (date: Date) => setViewDateText(date.toISOString());
+    // 보던 보기 모드(월/주)도 날짜처럼 sessionStorage 에 유지 (대시보드와 같은 키 공유)
+    const [view, setView] = useSessionState<WorkCalendarViewMode>('workCalendar.view', 'month');
 
     const { events, workdays, isLoading, isError, error } = useCalendarMonthEvents(viewDate);
 
     return {
         viewDate,
         setViewDate,
+        view,
+        setView,
         events,
         workdays,
         isLoading,

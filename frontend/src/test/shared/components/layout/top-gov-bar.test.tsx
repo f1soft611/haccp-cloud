@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { TopGovBar } from '../../../../shared/components/layout/TopGovBar.tsx';
 import { useAuthStore } from '../../../../shared/store/authStore.ts';
@@ -126,5 +126,49 @@ describe('TopGovBar', () => {
     const logo = screen.getByRole('img', { name: 'FoodLink' });
     expect(logo).toHaveAttribute('src', '/f1foodlink_wh.png');
     expect(logo.closest('a')).toHaveAttribute('href', '/');
+  });
+
+  it('labels the nav button by the desktop menu state', () => {
+    act(() => {
+      useAuthStore.setState({
+        isAuthenticated: true,
+        tenantCode: 'TENANT-A',
+        userId: 'tenant_user',
+        role: 'TENANT_USER',
+        onboardingRequired: false,
+        onboardingStatus: 'COMPLETED',
+      });
+    });
+
+    const onToggleNav = vi.fn();
+    const { rerender } = render(
+      <MemoryRouter>
+        <TopGovBar onToggleNav={onToggleNav} navOpen />
+      </MemoryRouter>,
+    );
+
+    const hideButton = screen.getByRole('button', { name: '메뉴 숨기기' });
+    expect(hideButton).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(hideButton);
+    expect(onToggleNav).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <MemoryRouter>
+        <TopGovBar onToggleNav={onToggleNav} navOpen={false} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: '메뉴 보이기' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
+    rerender(
+      <MemoryRouter>
+        <TopGovBar onToggleNav={onToggleNav} />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole('button', { name: '메뉴 열기' }),
+    ).not.toHaveAttribute('aria-expanded');
   });
 });
