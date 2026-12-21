@@ -80,7 +80,7 @@ Production secrets (DB credentials, JWT secret, crypto keys) are never committed
 ## Key Docs
 
 - `frontend/README_FOLDER_STRUCTURE.md` — detailed frontend layout and import conventions
-- `인수인계/` — Korean handover docs: DB schema, tenant setup, MinIO, deployment config
+- `온보딩/` — Korean onboarding docs: DB schema, tenant setup, MinIO, deployment config
 
 ## Agent skills
 
