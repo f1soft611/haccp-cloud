@@ -35,7 +35,7 @@ export function TenantTodoCard({ item, sectionLabel }: TenantTodoCardProps) {
 
     return (
         <>
-            <Card variant="outlined" className={`${styles.workCard} ${styles.workCardDraft} ${styles.workCardFull}`}>
+            <Card variant="outlined" className={`${styles.workCard} ${styles.workCardDraft} ${item.unwrittenCount > 0 ? styles.workCardUnwritten : ''} ${styles.workCardFull}`}>
                 <Box className={styles.cardBody}>
                     <Stack direction="row" spacing={0.75} alignItems="center" justifyContent="flex-end" className={styles.chipRow}>
                         <ApprovalStatusChip label={statusLabel} />
