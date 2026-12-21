@@ -1,4 +1,4 @@
-# HACCP Cloud 인수인계 문서
+# HACCP Cloud 온보딩 문서
 
 ## 문서 구조
 

@@ -23,7 +23,7 @@
 | `backend/` | Spring Boot API |
 | `backend/DATABASE/` | PostgreSQL 스키마, 시드, 마이그레이션 SQL |
 | `backend/config/` | 운영 설정 예시 파일 |
-| `인수인계/` | DB 스키마, 테넌트 생성, 운영 설정, MinIO 인수인계 문서 |
+| `온보딩/` | DB 스키마, 테넌트 생성, 운영 설정, MinIO 온보딩 문서 |
 | `문서/` | 설계 문서 |
 | `docs/` | 에이전트 설정, 설계 스펙, 구현 플랜 |
 
@@ -79,7 +79,7 @@ storage.secretKey=YOUR_MINIO_SECRET_KEY
 storage.region=us-east-1
 ```
 
-메일 발송, SNS 로그인, 외부 로그 API 키는 해당 기능을 작업할 때만 필요합니다. 전체 설정 키 목록은 [인수인계/03-operational-config.md](인수인계/03-operational-config.md)를 참고하세요.
+메일 발송, SNS 로그인, 외부 로그 API 키는 해당 기능을 작업할 때만 필요합니다. 전체 설정 키 목록은 [온보딩/03-operational-config.md](온보딩/03-operational-config.md)를 참고하세요.
 
 **3. 백엔드 실행**
 
@@ -112,18 +112,18 @@ npm run dev
 - ID: `platform_admin`
 - PW: `Passw0rd!`
 
-> 테넌트 DB는 직접 만들지 않습니다. 플랫폼 관리자 화면에서 테넌트를 등록하면 앱이 DB 생성과 스키마 적용을 자동으로 수행합니다. 자세한 흐름은 [인수인계/02-new-tenant-procedure.md](인수인계/02-new-tenant-procedure.md)를 참고하세요.
+> 테넌트 DB는 직접 만들지 않습니다. 플랫폼 관리자 화면에서 테넌트를 등록하면 앱이 DB 생성과 스키마 적용을 자동으로 수행합니다. 자세한 흐름은 [온보딩/02-new-tenant-procedure.md](온보딩/02-new-tenant-procedure.md)를 참고하세요.
 
 ## 문서 지도
 
 | 문서 | 내용 |
 |------|------|
-| [인수인계/README.md](인수인계/README.md) | 전체 시스템 요약, 테넌트 생성/로그인 시퀀스 다이어그램 |
-| [인수인계/01-db-schema.md](인수인계/01-db-schema.md) | DB 스키마 상세 |
-| [인수인계/02-new-tenant-procedure.md](인수인계/02-new-tenant-procedure.md) | 신규 테넌트 생성 절차 |
-| [인수인계/03-operational-config.md](인수인계/03-operational-config.md) | 운영 설정 키 전체 목록 |
-| [인수인계/04-project-structure.md](인수인계/04-project-structure.md) | 프론트/백엔드 모듈 구조 |
-| [인수인계/05-attachment-minio.md](인수인계/05-attachment-minio.md) | 첨부파일, MinIO 저장 구조 |
+| [온보딩/README.md](온보딩/README.md) | 전체 시스템 요약, 테넌트 생성/로그인 시퀀스 다이어그램 |
+| [온보딩/01-db-schema.md](온보딩/01-db-schema.md) | DB 스키마 상세 |
+| [온보딩/02-new-tenant-procedure.md](온보딩/02-new-tenant-procedure.md) | 신규 테넌트 생성 절차 |
+| [온보딩/03-operational-config.md](온보딩/03-operational-config.md) | 운영 설정 키 전체 목록 |
+| [온보딩/04-project-structure.md](온보딩/04-project-structure.md) | 프론트/백엔드 모듈 구조 |
+| [온보딩/05-attachment-minio.md](온보딩/05-attachment-minio.md) | 첨부파일, MinIO 저장 구조 |
 | [backend/README.md](backend/README.md) | 테넌트 DB 일괄 마이그레이션, 운영 설정 분리 |
 | [frontend/README.md](frontend/README.md) | MSW 동작 우선순위, Vercel 배포 |
 | [frontend/README_FOLDER_STRUCTURE.md](frontend/README_FOLDER_STRUCTURE.md) | 프론트 폴더 구조와 import 규칙 |

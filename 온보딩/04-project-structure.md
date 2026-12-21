@@ -8,7 +8,7 @@
 - `frontend/`: React + Vite 기반 사용자 화면
 - `backend/DATABASE/`: PostgreSQL 초기화, bootstrap, 마이그레이션 SQL
 - `docs/`: 문서/설계 보관
-- `인수인계/`: 인수인계 문서
+- `온보딩/`: 온보딩 문서
 
 ---
 
