@@ -172,15 +172,13 @@ export function AppLayout() {
     scheduleRoutePrefetch(prioritizedPrefetchPaths, 6);
   }, [prioritizedPrefetchPaths]);
 
-  // 기존 -> sx, 스타일 prop 으로 스타일 지정
-  // 변경 -> sharedComponents.module.css 클래스 사용
   return (
       <UserMenuMetadataProvider value={menuMetadataByPath}>
         <CurrentMenuGroupLabelProvider value={currentMenuGroupLabel}>
           <Box
               className={`${styles.scope} ${styles.appLayout}`}
           >
-            <TopGovBar onOpenMobileNav={() => setMobileNavOpen(true)} />
+            <TopGovBar onToggleNav={() => setMobileNavOpen(true)} />
             <Box className={styles.appLayoutBody}>
               <SideNav
                   menuGroups={menuGroups}

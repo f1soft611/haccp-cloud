@@ -40,10 +40,20 @@ const isFontSizeOptionKey = (value: string): value is FontSizeOptionKey =>
   FONT_SIZE_OPTIONS.some((option) => option.key === value);
 
 type TopGovBarProps = {
-    onOpenMobileNav?: () => void;
+    onToggleNav?: () => void;
+    // 데스크톱에서만 넘긴다. 왼쪽 메뉴가 보이는지 여부(버튼 라벨, aria-expanded 용)
+    navOpen?: boolean;
 };
 
-export function TopGovBar({ onOpenMobileNav }: TopGovBarProps = {}) {
+// 햄버거 버튼 라벨을 정한다. navOpen 이 없으면 모바일(메뉴 열기)로 본다.
+function resolveNavButtonLabel(navOpen?: boolean): string {
+    if (navOpen === undefined) {
+        return '메뉴 열기';
+    }
+    return navOpen ? '메뉴 숨기기' : '메뉴 보이기';
+}
+
+export function TopGovBar({ onToggleNav, navOpen }: TopGovBarProps = {}) {
   const theme = useTheme();
   const scope = useSharedScope();
   // eslint-disable-next-line no-restricted-syntax -- 테마 전환 effect 의존성 (색 아님)
@@ -140,10 +150,11 @@ export function TopGovBar({ onOpenMobileNav }: TopGovBarProps = {}) {
                 spacing={1}
                 className={styles.topGovRow}
             >
-                {onOpenMobileNav ? (
+                {onToggleNav ? (
                     <IconButton
-                        aria-label="메뉴 열기"
-                        onClick={onOpenMobileNav}
+                        aria-label={resolveNavButtonLabel(navOpen)}
+                        aria-expanded={navOpen}
+                        onClick={onToggleNav}
                         className={styles.topGovMobileNav}
                     >
                         <MenuIcon />
