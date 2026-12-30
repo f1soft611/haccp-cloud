@@ -1,6 +1,8 @@
 package egovframework.com.cmm;
 
 import egovframework.com.cmm.exception.BizException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.ResponseEntity;
@@ -11,11 +13,15 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.HashMap;
 import java.util.Map;
 
+// 컨트롤러 예외를 공통 JSON 응답으로 바꾸고, 원인 추적용 로그를 남긴다
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(BizException.class)
     public ResponseEntity<Map<String, Object>> handleBizException(BizException e) {
+        log.warn("BizException: {}", e.getMessage());
         Map<String, Object> res = new HashMap<>();
         res.put("resultCode", "FAIL");
         res.put("resultMessage", e.getMessage());
@@ -25,6 +31,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<Map<String, Object>> handleDuplicateKeyException(DuplicateKeyException e) {
+        log.warn("DuplicateKeyException: {}", e.getMessage());
         String msg = "이미 존재하는 데이터입니다.";
         Map<String, Object> res = new HashMap<>();
         res.put("resultCode", "FAIL");
@@ -35,6 +42,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<Map<String, Object>> handleDataAccessException(DataAccessException e) {
+        log.error("DataAccessException", e);
         Throwable t = e;
         String msg = null;
 
@@ -60,6 +68,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalStateException(IllegalStateException e) {
+        log.error("IllegalStateException", e);
         Map<String, Object> res = new HashMap<>();
         res.put("resultCode", "FAIL");
         res.put("message", e.getMessage());
@@ -69,6 +78,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(IllegalArgumentException e) {
+        log.warn("IllegalArgumentException: {}", e.getMessage());
         String message = (e.getMessage() == null || e.getMessage().trim().isEmpty())
                 ? "요청 값이 올바르지 않습니다."
                 : e.getMessage();
@@ -82,6 +92,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handleResponseStatusException(ResponseStatusException e) {
+        log.warn("ResponseStatusException: {} {}", e.getStatus(), e.getReason());
         String reason = e.getReason() == null || e.getReason().trim().isEmpty()
                 ? "요청을 처리할 수 없습니다."
                 : e.getReason();
@@ -95,6 +106,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleException(Exception e) {
+        log.error("Unhandled exception", e);
         Map<String, Object> res = new HashMap<>();
         res.put("resultCode", "FAIL");
         res.put("message", "서버 처리 중 오류가 발생했습니다.");
