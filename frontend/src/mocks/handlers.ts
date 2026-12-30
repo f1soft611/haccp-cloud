@@ -11,6 +11,7 @@ import type {
 import type { UserItem } from '../services/organization/usersService';
 import type { CommonCodeData } from '../services/basicinfo/commonCodeService';
 import type { WeekItem, WorkdayItem } from '../services/basicinfo/workday/workdayService';
+import type { MetalDetectionRecord } from '../services/documents/metalDetectionService';
 
 dayjs.extend(isoWeek);
 
@@ -349,8 +350,13 @@ const accessibleMenuPathsByAuthorityCode: Record<AuthorityCode, string[]> = {
     '/platform/login-history',
     '/platform/migrations',
   ],
-  TENANT_ADMIN: ['/dashboard', '/users', '/documents', '/basicinfo/workday'],
-  TENANT_USER: ['/dashboard', '/documents'],
+  TENANT_ADMIN: ['/dashboard', '/users', '/documents', '/basicinfo/workday', '/docs/metal-detection'],
+  TENANT_USER: ['/dashboard', '/documents', '/docs/metal-detection'],
+};
+
+// 목업 메뉴 이름. 없으면 사이드 메뉴에 경로가 그대로 보인다
+const mockMenuNameByPath: Record<string, string> = {
+  '/docs/metal-detection': '금속검출 모니터링',
 };
 
 let platformRoles: PlatformRoleItem[] = [
@@ -1020,6 +1026,39 @@ function buildMockWorkdays(
     }
   }
   return items;
+}
+
+// 금속검출 모니터링 목업: 검출기 2대, 검출기+일자별 기록은 처음 조회할 때 2건씩 만들어 둔다
+const METAL_DETECTORS = [
+  { id: 'MD-01', name: '금속검출기(소포장)' },
+  { id: 'MD-02', name: '금속검출기(대포장)' },
+];
+const metalDetectionStore = new Map<string, MetalDetectionRecord[]>();
+
+// 용도: 검출기+일자 목업 기록을 꺼내고, 없으면 기본 2건을 만든다
+function getMetalDetectionRecords(detectorId: string, date: string): MetalDetectionRecord[] {
+  const key = `${detectorId}-${date}`;
+  const saved = metalDetectionStore.get(key);
+  if (saved) return saved;
+  const base = {
+    approvalStatus: '미작성',
+    itemName: '참간장소스(인쇄)-메이플푸드',
+    feResult: 'O',
+    susResult: 'O',
+    productResult: 'X',
+    feProductResult: 'O',
+    susProductResult: 'O',
+    remark: '',
+    deviation: '',
+    correctiveAction: '',
+    checker: '',
+  };
+  const created: MetalDetectionRecord[] = [
+    { ...base, id: `${key}-1`, passTime: '14:58:57', firstPassTime: '14:59:42', lastPassTime: '16:08:26', detected: '무' },
+    { ...base, id: `${key}-2`, passTime: '16:08:51', firstPassTime: '', lastPassTime: '', detected: '' },
+  ];
+  metalDetectionStore.set(key, created);
+  return created;
 }
 
 export const handlers = [
@@ -2620,7 +2659,7 @@ export const handlers = [
   http.get('/api/v1/platform-admin/user-menus/:authorityCode', ({ params }) => {
     const authorityCode = normalizeAuthorityCode(String(params.authorityCode));
     const menuList = accessibleMenuPathsByAuthorityCode[authorityCode].map(
-      (menuUrl) => ({ menuUrl }),
+      (menuUrl) => ({ menuUrl, menuNm: mockMenuNameByPath[menuUrl] }),
     );
 
     return HttpResponse.json({ result: { menuList } });
@@ -3009,5 +3048,40 @@ export const handlers = [
         ),
     );
     return HttpResponse.json({ resultCode: 200, result: { message: '생성되었습니다.' } });
+  }),
+
+  http.get(/\/api\/v1\/metal-detection\/detectors$/, () =>
+    HttpResponse.json({ resultCode: 200, result: { items: METAL_DETECTORS } }),
+  ),
+
+  http.get(/\/api\/v1\/metal-detection\/records$/, ({ request }) => {
+    const url = new URL(request.url);
+    const keyword = (url.searchParams.get('keyword') ?? '').trim();
+    const items = getMetalDetectionRecords(
+      url.searchParams.get('detectorId') ?? '',
+      url.searchParams.get('date') ?? '',
+    ).filter((item) => !keyword || item.itemName.includes(keyword));
+    return HttpResponse.json({ resultCode: 200, result: { items } });
+  }),
+
+  http.put(/\/api\/v1\/metal-detection\/records\/[^/]+$/, async ({ request }) => {
+    const id = decodeURIComponent(new URL(request.url).pathname.split('/').pop() ?? '');
+    const body = (await request.json()) as Pick<MetalDetectionRecord, 'deviation' | 'correctiveAction' | 'checker'>;
+    const target = [...metalDetectionStore.values()].flat().find((item) => item.id === id);
+    if (!target) {
+      return HttpResponse.json({ resultCode: 404, resultMessage: '기록을 찾을 수 없습니다.' }, { status: 404 });
+    }
+    Object.assign(target, body);
+    return HttpResponse.json({ resultCode: 200, result: { message: '저장되었습니다.' } });
+  }),
+
+  http.post(/\/api\/v1\/metal-detection\/approvals$/, async ({ request }) => {
+    const body = (await request.json()) as { detectorId: string; date: string };
+    getMetalDetectionRecords(body.detectorId, body.date)
+      .filter((item) => item.approvalStatus === '미작성')
+      .forEach((item) => {
+        item.approvalStatus = '결재진행중';
+      });
+    return HttpResponse.json({ resultCode: 200, result: { message: '결재신청되었습니다.' } });
   }),
 ];
