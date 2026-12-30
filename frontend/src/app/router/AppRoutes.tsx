@@ -36,6 +36,7 @@ import {
   loadUsersPage,
     loadWorkCalendarPage,
     loadWorkOrderPage,
+    loadMetalDetectionPage,
     loadCommonCodePage,
     loadArchivePage,
 } from './routePrefetch';
@@ -184,6 +185,11 @@ const WorkCalendarPage = lazy(() =>
 const WorkOrderPage = lazy(() =>
     loadWorkOrderPage().then((module) => ({
         default: module.WorkOrderPage,
+    })),
+);
+const MetalDetectionPage = lazy(() =>
+    loadMetalDetectionPage().then((module) => ({
+        default: module.MetalDetectionPage,
     })),
 );
 const CommonCodePage = lazy(() =>
@@ -424,6 +430,14 @@ export function AppRoutes() {
                 element={
                     <ProtectedRoute enforceMenuAccess>
                         <WorkOrderPage />
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/docs/metal-detection"
+                element={
+                    <ProtectedRoute>
+                        <MetalDetectionPage />
                     </ProtectedRoute>
                 }
             />

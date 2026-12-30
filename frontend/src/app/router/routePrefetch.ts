@@ -62,6 +62,8 @@ export const loadWorkCalendarPage = () =>
     import('../../pages/documents/work-calendar/WorkCalendarPage');
 export const loadWorkOrderPage = () =>
     import('../../pages/documents/work-order/WorkOrderPage');
+export const loadMetalDetectionPage = () =>
+    import('../../pages/documents/metal-detection/MetalDetectionPage');
 export const loadCommonCodePage = () =>
     import('../../pages/basicinfo/common-code/CommonCodePage');
 export const loadWorkdayPage = () =>
@@ -221,6 +223,11 @@ const routeLoaders: RouteLoader[] = [
     key: 'work-order',
     matches: (path) => path === '/docs/work-order',
     load: loadWorkOrderPage,
+  },
+  {
+    key: 'metal-detection',
+    matches: (path) => path === '/docs/metal-detection',
+    load: loadMetalDetectionPage,
   },
   {
     key: 'common-code',
