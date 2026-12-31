@@ -28,22 +28,28 @@ public class MinioStorageClient implements StorageClient {
 
     private final StorageProperties properties;
     private final MinioOperations operations;
+    private final MinioOperations presigner;
 
     @Autowired
     public MinioStorageClient(StorageProperties properties) {
-        this(properties, createDefaultOperations(properties));
+        this.properties = properties;
+        this.operations = createDefaultOperations(properties, properties.getEndpoint());
+        this.presigner = signingEndpoint(properties).equals(properties.getEndpoint())
+                ? this.operations
+                : createDefaultOperations(properties, signingEndpoint(properties));
     }
 
     MinioStorageClient(StorageProperties properties, MinioOperations operations) {
         this.properties = properties;
         this.operations = operations;
+        this.presigner = operations;
     }
 
     @Override
     public PresignedUploadResult presignUpload(PresignedUploadRequest request) throws Exception {
         String bucket = resolveBucket(request.getBucket());
         int expiresInSeconds = resolveExpirySeconds(request.getExpiresIn());
-        String url = operations.presign("PUT", bucket, request.getObjectKey(), expiresInSeconds, request.getContentType());
+        String url = presigner.presign("PUT", bucket, request.getObjectKey(), expiresInSeconds, request.getContentType());
         return new PresignedUploadResult(toPublicUrl(url), "PUT", expiresInSeconds);
     }
 
@@ -52,18 +58,18 @@ public class MinioStorageClient implements StorageClient {
         String bucket = resolveBucket(request.getBucket());
         int expiresInSeconds = resolveExpirySeconds(request.getExpiresIn());
         String url = hasText(request.getDownloadFileName())
-                ? operations.presignDownloadAs(bucket, request.getObjectKey(), expiresInSeconds,
+                ? presigner.presignDownloadAs(bucket, request.getObjectKey(), expiresInSeconds,
                         contentDisposition(request.getDownloadFileName()))
-                : operations.presign("GET", bucket, request.getObjectKey(), expiresInSeconds, null);
+                : presigner.presign("GET", bucket, request.getObjectKey(), expiresInSeconds, null);
         return new PresignedDownloadResult(toPublicUrl(url), "GET", expiresInSeconds);
     }
 
     /**
-     * 서명은 내부 endpoint 기준 그대로 두고, URL 앞부분만 publicEndpoint 로 바꾼다.
-     * 프록시가 원래 host, 경로로 전달하므로 서명은 유효하다 (HTTPS 페이지의 Mixed Content 차단 회피용)
+     * 서명은 그대로 두고, URL 앞부분만 publicEndpoint 로 바꾼다 (HTTPS 페이지의 Mixed Content 차단 회피용).
+     * 서명이 유효하려면 프록시가 MinIO 에 보내는 Host 가 서명 주소와 같아야 한다.
      */
     String toPublicUrl(String url) {
-        String internal = trimTrailingSlash(properties.getEndpoint());
+        String internal = trimTrailingSlash(signingEndpoint(properties));
         String external = trimTrailingSlash(properties.getPublicEndpoint());
         if (!hasText(external) || !hasText(internal) || external.equals(internal) || !url.startsWith(internal + "/")) {
             return url;
@@ -105,9 +111,16 @@ public class MinioStorageClient implements StorageClient {
         operations.copyObject(resolveBucket(sourceBucket), sourceObjectKey, resolveBucket(targetBucket), targetObjectKey);
     }
 
-    private static MinioOperations createDefaultOperations(StorageProperties properties) {
+    /** 프록시(publicEndpoint) 없이는 서명 주소를 따로 쓸 이유가 없으므로 endpoint 를 쓴다 */
+    private static String signingEndpoint(StorageProperties properties) {
+        return hasText(properties.getPublicEndpoint()) && hasText(properties.getSignEndpoint())
+                ? properties.getSignEndpoint().trim()
+                : properties.getEndpoint();
+    }
+
+    private static MinioOperations createDefaultOperations(StorageProperties properties, String endpoint) {
         MinioClient.Builder builder = MinioClient.builder()
-                .endpoint(properties.getEndpoint())
+                .endpoint(endpoint)
                 .credentials(properties.getAccessKey(), properties.getSecretKey());
 
         if (hasText(properties.getRegion())) {

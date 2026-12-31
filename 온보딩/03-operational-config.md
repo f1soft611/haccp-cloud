@@ -34,6 +34,8 @@
 | `storage.provider`             | `minio`                     | 스토리지 타입     |
 | `storage.bucket`               | `document-attachments`      | 첨부 저장 버킷    |
 | `storage.endpoint`             | `http://218.155.74.34:9000` | MinIO 엔드포인트  |
+| `storage.publicEndpoint`       | `https://haccp-cloud.vercel.app/minio` | 브라우저에 내려줄 presigned URL 앞부분 (HTTPS 프록시). 비우면 `endpoint` |
+| `storage.signEndpoint`         | `http://218.155.74.34`      | 프록시 사용 시 서명 기준 주소. Vercel 프록시는 `Host`에서 포트를 빼는 것으로 보여 포트 없이 지정. `publicEndpoint`가 없으면 무시 |
 | `storage.accessKey`            | `f1soft`                    | 액세스 키         |
 | `storage.secretKey`            | `CHANGE_ME`                 | 비밀 키           |
 | `storage.region`               | `us-east-1`                 | 리전              |
