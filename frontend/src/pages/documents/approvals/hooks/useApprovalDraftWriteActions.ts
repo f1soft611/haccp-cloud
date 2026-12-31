@@ -22,6 +22,7 @@ import {
   resolveDocumentFieldSnapshotContent,
   resolveDocumentFieldSnapshotHtml,
 } from '../../../../editor/utils/documentFieldSnapshot';
+import { replaceInlineImages } from '../../../../editor/utils/replaceInlineImages';
 
 type UseApprovalDraftWriteActionsParams = {
   baseId?: string;
@@ -190,12 +191,15 @@ export function useApprovalDraftWriteActions(
         documentFieldValues,
       );
 
+      // 본문에 남은 base64 이미지를 업로드 URL 로 바꿔 요청 크기를 줄인다
+      const uploaded = await replaceInlineImages(snapshotContent, snapshotHtml);
+
       return saveHaccpWorkTempDraft({
         tenantCode,
         id: targetId,
         title,
-        templateJson: JSON.stringify(snapshotContent),
-        templateHtml: snapshotHtml,
+        templateJson: JSON.stringify(uploaded.content),
+        templateHtml: uploaded.html,
         referenceIds,
         cycleDate,
         reportDate,
@@ -266,12 +270,15 @@ export function useApprovalDraftWriteActions(
         documentFieldValues,
       );
 
+      // 본문에 남은 base64 이미지를 업로드 URL 로 바꿔 요청 크기를 줄인다
+      const uploaded = await replaceInlineImages(snapshotContent, snapshotHtml);
+
       return submitHaccpWorkDraft({
         tenantCode,
         id: targetId,
         title: normalizedTitle,
-        templateJson: JSON.stringify(snapshotContent),
-        templateHtml: snapshotHtml,
+        templateJson: JSON.stringify(uploaded.content),
+        templateHtml: uploaded.html,
         referenceIds,
         cycleDate,
         reportDate,
