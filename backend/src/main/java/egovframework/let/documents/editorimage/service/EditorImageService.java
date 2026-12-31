@@ -99,14 +99,17 @@ public class EditorImageService {
                 .getUrl();
     }
 
+    // 값이 null 이 아니고 패턴에 맞는지 확인한다
     private static boolean matches(Pattern pattern, String value) {
         return value != null && pattern.matcher(value).matches();
     }
 
+    // MinIO 객체 키를 만든다 ({tenant}/editor-images/{yyyy}/{MM}/{fileName})
     private static String buildObjectKey(String tenant, String year, String month, String fileName) {
         return tenant + "/editor-images/" + year + "/" + month + "/" + fileName;
     }
 
+    // 설정된 버킷을 쓰고, 없으면 기본 버킷을 쓴다
     private String resolveBucket() {
         if (storageProperties != null && StringUtils.hasText(storageProperties.getBucket())) {
             return storageProperties.getBucket().trim();
