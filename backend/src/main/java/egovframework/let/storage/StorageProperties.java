@@ -21,6 +21,10 @@ public class StorageProperties implements InitializingBean {
     @Value("${storage.publicEndpoint:}")
     private String publicEndpoint;
 
+    /** publicEndpoint 프록시가 MinIO 에 보내는 Host 가 endpoint 와 다를 때, presign 서명에만 쓰는 주소 */
+    @Value("${storage.signEndpoint:}")
+    private String signEndpoint;
+
     @Value("${storage.accessKey:}")
     private String accessKey;
 
@@ -63,6 +67,14 @@ public class StorageProperties implements InitializingBean {
 
     public void setPublicEndpoint(String publicEndpoint) {
         this.publicEndpoint = publicEndpoint;
+    }
+
+    public String getSignEndpoint() {
+        return signEndpoint;
+    }
+
+    public void setSignEndpoint(String signEndpoint) {
+        this.signEndpoint = signEndpoint;
     }
 
     public String getAccessKey() {
