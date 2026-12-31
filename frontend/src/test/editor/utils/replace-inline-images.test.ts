@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { JSONContent } from '@tiptap/core';
 import { replaceInlineImages } from '../../../editor/utils/replaceInlineImages';
 
-vi.mock('../../../services/documents/editorImageService', () => ({
+vi.mock('../../../services/documents/editorImageService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../services/documents/editorImageService')>()),
   uploadEditorImage: vi.fn(),
 }));
 
@@ -68,6 +69,16 @@ describe('replaceInlineImages', () => {
 
     expect(upload).not.toHaveBeenCalled();
     expect(result.content).toBe(content);
+  });
+
+  it('5MB 를 넘는 data: 이미지는 업로드하지 않고 원인을 알린다', async () => {
+    const upload = vi.fn();
+    const bigDataUrl = `data:image/png;base64,${'A'.repeat(Math.ceil(((5 * 1024 * 1024 + 3) * 4) / 3))}`;
+
+    await expect(replaceInlineImages(docWith(bigDataUrl), '', upload)).rejects.toThrow(
+      '이미지는 5MB 이하 파일만 넣을 수 있습니다. 해당 이미지를 지우고 첨부파일로 올려 주세요.',
+    );
+    expect(upload).not.toHaveBeenCalled();
   });
 
   it('업로드가 실패하면 예외를 던진다', async () => {

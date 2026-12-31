@@ -1,5 +1,8 @@
 import type { JSONContent } from '@tiptap/core';
-import { uploadEditorImage } from '../../services/documents/editorImageService';
+import {
+  uploadEditorImage,
+  validateEditorImageFile,
+} from '../../services/documents/editorImageService';
 
 const IMAGE_NODE_TYPES = new Set(['image', 'documentFieldImage']);
 
@@ -58,14 +61,27 @@ export async function replaceInlineImages(
   }
 
   const urlByDataUrl = new Map<string, string>();
-  try {
-    let index = 0;
-    for (const dataUrl of dataUrls) {
-      urlByDataUrl.set(dataUrl, await upload(dataUrlToFile(dataUrl, index)));
-      index += 1;
+  let index = 0;
+  for (const dataUrl of dataUrls) {
+    let file: File;
+    try {
+      file = dataUrlToFile(dataUrl, index);
+    } catch (error) {
+      throw new Error('이미지 업로드에 실패했습니다. 다시 시도해 주세요.', { cause: error });
     }
-  } catch {
-    throw new Error('이미지 업로드에 실패했습니다. 다시 시도해 주세요.');
+
+    // 다시 시도해도 안 되는 경우(5MB 초과 등)는 원인과 해결 방법을 그대로 알린다
+    const validation = validateEditorImageFile(file);
+    if (!validation.ok) {
+      throw new Error(`${validation.message} 해당 이미지를 지우고 첨부파일로 올려 주세요.`);
+    }
+
+    try {
+      urlByDataUrl.set(dataUrl, await upload(file));
+    } catch (error) {
+      throw new Error('이미지 업로드에 실패했습니다. 다시 시도해 주세요.', { cause: error });
+    }
+    index += 1;
   }
 
   let nextHtml = html;
