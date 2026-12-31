@@ -6,6 +6,10 @@ import {
 } from '@tiptap/react';
 import { TextSelection } from '@tiptap/pm/state';
 import { createElement } from 'react';
+import {
+  uploadEditorImage,
+  validateEditorImageFile,
+} from '../../services/documents/editorImageService';
 
 export type DocumentFieldImageAttributes = {
   src?: string;
@@ -101,64 +105,63 @@ function DocumentFieldImageNodeView(props: NodeViewProps) {
   const attrs = (node.attrs ?? {}) as DocumentFieldImageAttributes;
   const src = String(attrs.src ?? '').trim();
 
+  // 선택한 파일을 MinIO 에 올리고 문서필드 자리를 고정 URL 이미지 노드로 바꾼다
   const insertImageFromFile = (file: File | null) => {
     if (!file) {
       window.alert('이미지 파일을 선택해 주세요.');
       return;
     }
 
-    const validationResult = validateDocumentImageFile(file);
+    const validationResult = validateEditorImageFile(file);
     if (!validationResult.ok) {
       window.alert(validationResult.message);
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const nextSrc = typeof reader.result === 'string' ? reader.result : '';
-      if (!nextSrc) {
-        return;
-      }
+    void uploadEditorImage(file)
+      .then((nextSrc) => {
+        const pos = getPos();
+        if (typeof pos !== 'number' || editor.isDestroyed) {
+          return;
+        }
 
-      const pos = getPos();
-      if (typeof pos !== 'number') {
-        return;
-      }
+        const imageType = editor.schema.nodes.image;
+        if (!imageType) {
+          return;
+        }
 
-      const imageType = editor.schema.nodes.image;
-      if (!imageType) {
-        return;
-      }
+        const imageNode = imageType.create({
+          src: nextSrc,
+          alt: attrs.alt || '문서필드 이미지',
+          width: attrs.width || '100%',
+          align: attrs.align || 'center',
+        });
 
-      const imageNode = imageType.create({
-        src: nextSrc,
-        alt: attrs.alt || '문서필드 이미지',
-        width: attrs.width || '100%',
-        align: attrs.align || 'center',
-      });
-
-      const paragraphType = editor.schema.nodes.paragraph;
-      const tr = editor.state.tr.replaceRangeWith(
-        pos,
-        pos + node.nodeSize,
-        imageNode,
-      );
-
-      if (paragraphType) {
-        const paragraphPos = pos + imageNode.nodeSize;
-        tr.insert(paragraphPos, paragraphType.create());
-        const selectionPos = Math.min(
-          paragraphPos + 1,
-          Math.max(1, tr.doc.content.size),
+        const paragraphType = editor.schema.nodes.paragraph;
+        const tr = editor.state.tr.replaceRangeWith(
+          pos,
+          pos + node.nodeSize,
+          imageNode,
         );
-        tr.setSelection(TextSelection.near(tr.doc.resolve(selectionPos), 1));
-      }
 
-      editor.view.dispatch(tr);
-      editor.commands.focus();
-    };
+        if (paragraphType) {
+          const paragraphPos = pos + imageNode.nodeSize;
+          tr.insert(paragraphPos, paragraphType.create());
+          const selectionPos = Math.min(
+            paragraphPos + 1,
+            Math.max(1, tr.doc.content.size),
+          );
+          tr.setSelection(TextSelection.near(tr.doc.resolve(selectionPos), 1));
+        }
 
-    reader.readAsDataURL(file);
+        editor.view.dispatch(tr);
+        editor.commands.focus();
+      })
+      .catch((error: unknown) => {
+        window.alert(
+          error instanceof Error ? error.message : '이미지 업로드에 실패했습니다.',
+        );
+      });
   };
 
   const handleInsertImage = () => {

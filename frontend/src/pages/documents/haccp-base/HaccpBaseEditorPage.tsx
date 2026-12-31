@@ -28,6 +28,7 @@ import { APP_LABELS } from '../../../shared/constants/labels';
 import { NotionLikeEditor } from '../../../editor/components/NotionLikeEditor';
 import { hasVisibleContent } from '../../../editor/utils/documentStorage';
 import { resolveDocumentFieldValues } from '../../../editor/utils/documentFieldValues';
+import { replaceInlineImages } from '../../../editor/utils/replaceInlineImages';
 import { resolveDocumentFieldPreviewHtml } from '../../../editor/utils/documentFieldHtml';
 
 const EMPTY_DOC: JSONContent = {
@@ -123,7 +124,7 @@ export function HaccpBaseEditorPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { baseId } = useParams();
-  const { showSuccess } = useFeedback();
+  const { showSuccess, showError } = useFeedback();
   const tenantCode = useAuthStore((state) => state.tenantCode || 'PLATFORM');
   const userId = useAuthStore((state) => state.userId || '');
   const displayName = useAuthStore((state) => state.displayName || '');
@@ -221,6 +222,7 @@ export function HaccpBaseEditorPage() {
     setContentHtml(nextHtml);
   };
 
+  // 양식 본문을 저장하고 목록으로 돌아간다 (저장 전 base64 이미지는 업로드 URL 로 치환)
   const save = async () => {
     if (!baseId) {
       return;
@@ -228,11 +230,24 @@ export function HaccpBaseEditorPage() {
 
     setIsSaving(true);
     try {
+      // 본문에 남은 base64 이미지를 업로드 URL 로 바꿔 요청 크기를 줄인다
+      let uploaded: { content: JSONContent; html: string };
+      try {
+        uploaded = await replaceInlineImages(content, contentHtml);
+      } catch (error) {
+        showError(
+          error instanceof Error
+            ? error.message
+            : '이미지 업로드에 실패했습니다. 다시 시도해 주세요.',
+        );
+        return;
+      }
+
       const savedItem = await saveHaccpBaseWorkTemplate({
         tenantCode,
         id: baseId,
-        templateJson: JSON.stringify(content),
-        templateHtml: contentHtml,
+        templateJson: JSON.stringify(uploaded.content),
+        templateHtml: uploaded.html,
       });
 
       queryClient.setQueryData(

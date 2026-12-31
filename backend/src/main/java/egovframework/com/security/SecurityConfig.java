@@ -57,6 +57,7 @@ public class SecurityConfig {
     private String[] AUTH_GET_WHITELIST = {
             "/mainPage", // 메인 화면 리스트 조회
             "/image", // 갤러리 이미지보기
+            "/api/v1/editor-images/**", // 에디터 본문 이미지 고정 URL (img 태그는 토큰을 못 보냄)
     };
 
     // 인증 예외 List

@@ -19,8 +19,11 @@ import {
 } from '../extensions/documentFieldExtension';
 import {
   DocumentFieldImageExtension,
-  validateDocumentImageFile,
 } from '../extensions/documentFieldImageExtension';
+import {
+  uploadEditorImage,
+  validateEditorImageFile,
+} from '../../services/documents/editorImageService';
 import { DocumentFieldAttendeesExtension } from '../extensions/documentFieldAttendeesExtension';
 import { DocumentFieldComboExtension } from '../extensions/documentFieldComboExtension';
 import { DocumentFieldRadioExtension } from '../extensions/documentFieldRadioExtension';
@@ -158,7 +161,7 @@ export function NotionLikeEditor(props: NotionLikeEditorProps) {
               : normalizeClipboardHtmlForEditor(html),
       transformPastedText: normalizeClipboardTextForEditor,
       // 표는 엑셀 표시값을 맞추려면 plain text 가 필요해서 여기서 직접 넣는다
-      // 이미지 파일만 있는 클립보드(캡처, 이미지 복사)는 base64 이미지 노드로 넣는다
+      // 이미지 파일만 있는 클립보드(캡처, 이미지 복사)는 MinIO 에 올리고 고정 URL 이미지 노드로 넣는다
       handlePaste: (view, event) => {
         const data = event.clipboardData;
         const html = data?.getData('text/html') ?? '';
@@ -190,31 +193,34 @@ export function NotionLikeEditor(props: NotionLikeEditorProps) {
           return true;
         }
 
-        const validationResult = validateDocumentImageFile(imageFile);
+        const validationResult = validateEditorImageFile(imageFile);
         if (!validationResult.ok) {
           window.alert(validationResult.message);
           return true;
         }
 
-        const reader = new FileReader();
-        reader.onload = () => {
-          const src = typeof reader.result === 'string' ? reader.result : '';
-          const currentEditor = editorRef.current;
-          if (!src || !currentEditor || currentEditor.isDestroyed) {
-            return;
-          }
+        void uploadEditorImage(imageFile)
+            .then((src) => {
+              const currentEditor = editorRef.current;
+              if (!currentEditor || currentEditor.isDestroyed) {
+                return;
+              }
 
-          // 선택된 이미지박스가 있으면 선택 영역째 교체된다
-          currentEditor
-              .chain()
-              .focus()
-              .insertContent({
-                type: 'image',
-                attrs: { src, alt: '붙여넣은 이미지' },
-              })
-              .run();
-        };
-        reader.readAsDataURL(imageFile);
+              // 선택된 이미지박스가 있으면 선택 영역째 교체된다
+              currentEditor
+                  .chain()
+                  .focus()
+                  .insertContent({
+                    type: 'image',
+                    attrs: { src, alt: '붙여넣은 이미지' },
+                  })
+                  .run();
+            })
+            .catch((error: unknown) => {
+              window.alert(
+                  error instanceof Error ? error.message : '이미지 업로드에 실패했습니다.',
+              );
+            });
         return true;
       },
     },
